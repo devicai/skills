@@ -465,6 +465,7 @@ The `PUT .../draft` body is the plan.
 | `connections` | `[{ connectionId, externalTools, alwaysLoadedTools? }]`: the tools each account grants to the runs. It may be empty. Include the trigger account only if its tools are needed. `alwaysLoadedTools` is a subset loaded from the first call; the rest are discovered on demand |
 | `targetAssistantId` | Optional assistant of the destination that each run asks to answer |
 | `nativeTools` | `{ "alwaysLoadedTools": ["search_web", "web_extract"] }` to load web search from the first call. Runs can always discover them. Add `"ocr": true` for native document OCR and optionally `"sandbox": "workspace"` (shared files and credentials) or `"sandbox": "clean"` (isolated per execution). Both grants default off and require activation |
+| `inputFiles` | Up to 10 exact names of files attached to the routine's design conversation. Each run reads the newest version of each name. Binary formats require `nativeTools.sandbox` |
 | `version` | Optional: the current `draftVersion`. If someone saved another version in between, the save returns `409 AUTOMATION_DRAFT_CHANGED` and writes nothing |
 
 Each save that passes validation increments `draftVersion`. A plan that fails

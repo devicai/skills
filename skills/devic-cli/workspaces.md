@@ -109,7 +109,7 @@ devic ws automations run <wid> <runId> [--summary] | rerun <wid> <runId>
 ---
 
 A routine draft can grant native OCR and shell access through its plan JSON.
-For example, `"nativeTools":{"ocr":true,"sandbox":"workspace"}` grants OCR and commands in the home workspace’s shared environment when that version is activated. Choose `"sandbox":"clean"` for an isolated sandbox per run, or omit `sandbox` for no shell access. Omit `ocr` to leave native OCR off.
+For example, `"nativeTools":{"ocr":true,"sandbox":"workspace"}` grants OCR and commands in the home workspace’s shared environment when that version is activated. Choose `"sandbox":"clean"` for an isolated sandbox per run, or omit `sandbox` for no shell access. Omit `ocr` to leave native OCR off. Add `"inputFiles":["taca.xlsx"]` so every run reads the newest version of that file attached to the routine's design conversation; binary formats need `sandbox`.
 
 ## Reading threads
 
