@@ -78,6 +78,7 @@ Messages written in the apps have no `origin`.
 | POST | `/api/v1/workspaces` | Create a workspace |
 | GET | `/api/v1/workspaces/catalog` | Assistants and people available to configure workspaces |
 | GET | `/api/v1/workspaces/threads` | Threads across every workspace, private conversations included (`workspaceId`, `kind=direct\|shared`, `search`, `unread`, `includeArchived`, `offset`, `limit`) |
+| GET | `/api/v1/workspaces/messages/search` | Search message text in every thread and private conversation you can read (`query`, `mode`, `workspaceId`, `threadId`, `authorId`, `role`, `includeArchived`, `cursor`, `limit`) |
 | GET | `/api/v1/workspaces/direct-messages` | Your private conversations: `{ workspaceId, items }` |
 | POST | `/api/v1/workspaces/direct-messages` | Open the conversation with a person (`userUID` or `email`) |
 | GET | `/api/v1/workspaces/{wid}` | Get a workspace |
@@ -239,6 +240,46 @@ This covers every workspace you can see, or one workspace with `workspaceId`
 - `waitingForMe` counts your runs waiting for you, for example a question or an approval.
 - `kind` is `direct` (private conversations) or `shared` (everything else).
 - Lists return 20 items by default. `limit` is at most 100, and a larger value returns `400 INVALID_LIMIT` instead of being lowered.
+
+## Search messages
+
+`/threads?search=` matches titles. To find what was **said**, search the
+messages:
+
+```http
+GET /api/v1/workspaces/messages/search?query=factura%20PO-88123&limit=20
+GET /api/v1/workspaces/messages/search?query=acción%20solar&mode=phrase&workspaceId={wid}
+```
+
+```json
+{ "items": [ { "messageId": "…", "seq": 42, "workspaceId": "…", "workspaceName": "Ventas",
+    "threadId": "…", "threadTitle": "Facturas", "threadKind": null, "threadArchived": false,
+    "role": "user", "authorId": "u-123", "authorName": "Ana", "createdAt": "…",
+    "excerpt": "…revisa la factura PO-88123 antes del viernes…", "highlights": [[11, 18], [19, 27]] } ],
+  "hasMore": true, "nextCursor": "eyJ…", "searchIncomplete": false }
+```
+
+- Case and accents are ignored. In `mode=keywords` (default) every word must
+  appear, in any order, and `"quoted words"` count as one term (at most 10
+  terms, 256 characters). `mode=phrase` matches the exact text. Fragments
+  match: part of an email, URL or ID is enough.
+- Every thread and private conversation you can read, or one `workspaceId`,
+  or one `threadId`. Narrow it with `authorId`, `role=user|assistant`, and
+  `includeArchived=false`.
+- Results come newest first. Use `nextCursor` as `cursor` for the next page;
+  `limit` defaults to 20 and is at most 100.
+- `highlights` are `[start, end)` ranges inside `excerpt`. To read around a
+  result: `GET /{workspaceId}/threads/{threadId}/messages?after={seq-1}&limit=5`.
+- `searchIncomplete: true` means the time budget ran out before everything
+  was covered. Narrow it with `workspaceId` or more words. It does **not**
+  mean there are no more matches.
+- The visibility rules are the same as when reading: participants, private
+  requests, conversations deleted for you and other accounts are excluded.
+  The account integration (no `X-Devic-User`) searches shared workspaces only.
+- Errors (`400`): `INVALID_MESSAGE_SEARCH_QUERY`, `TOO_MANY_MESSAGE_SEARCH_TERMS`,
+  `INVALID_MESSAGE_SEARCH_MODE`, `INVALID_MESSAGE_SEARCH_ROLE`,
+  `INVALID_MESSAGE_SEARCH_CURSOR`, `INVALID_MESSAGE_SEARCH_LIMIT`. An unknown
+  `workspaceId` or `threadId` returns `404`.
 
 ## Read a thread
 

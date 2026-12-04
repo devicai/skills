@@ -43,6 +43,9 @@ devic ws threads get <wid> <tid> [--limit] [--before <seq>]
 devic ws threads messages <wid> <tid> [--before <seq> | --after <seq>] [--limit]
 devic ws threads create <wid> [--title] [--direct --user <uid>]   # --direct: the account-wide conversation
 
+devic ws search <words...> [--phrase] [--workspace <wid>] [--thread <tid>] [--author <id>]
+                            [--role user|assistant] [--no-archived] [--cursor] [--limit]
+
 devic ws dm list                                 # private conversations: {workspaceId, items}
 devic ws dm open <userUID|email>                 # the conversation with that person (same one if it exists)
 devic ws dm send <userUID|email> <text|->        # opens it if needed, then posts
@@ -126,6 +129,20 @@ For example, `"nativeTools":{"ocr":true,"sandbox":"workspace"}` grants OCR and c
   (limit ≤ 200, default 50).
 - Reading does not mark anything read — call `threads read` (optionally
   `--through <seq>`).
+
+## Searching messages
+
+- `ws search` looks in message **text**, across every thread and private
+  conversation you can read (`threads list --search` only matches titles).
+  Every word must appear, in any order, ignoring case and accents; `--phrase`
+  matches the exact text. Fragments match (part of an email or ID).
+- `--thread` needs `--workspace`. Results come newest first; the markdown
+  output bolds the matches and prints, for each result, the
+  `devic ws threads messages <wid> <tid> --after <seq-1> --limit 5` to read
+  around it, and the `--cursor` for the next page.
+- `searchIncomplete: true` (shown as a notice) means the time budget ran out:
+  narrow with `--workspace` or more words. It does not mean there are no more
+  matches.
 
 ## Sending and waiting
 
