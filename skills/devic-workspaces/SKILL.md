@@ -1,6 +1,6 @@
 ---
 name: devic-workspaces
-description: "Devic Workspaces from code and the terminal — shared spaces where people and assistants work in threads. Use when reading or searching a person's threads (across workspaces, only unread, paginated), reading a thread's messages, writing a message as a person or as an integration and waiting for the assistant's reply, answering an assistant's questions or approving its tool calls, downloading the files a thread produced, or configuring a workspace (members, assistants, knowledge and skills, rules, core memory), building automations (app events, schedules, on-demand routines) and connecting the app accounts they use, through the public API (/api/v1/workspaces) or the CLI (devic workspaces / devic ws)."
+description: "Devic Workspaces from code and the terminal — shared spaces where people and assistants work in threads. Use when reading or searching a person's threads (across workspaces, only unread, paginated), searching what was said in messages across threads and private conversations, reading a thread's messages, writing a message as a person or as an integration and waiting for the assistant's reply, answering an assistant's questions or approving its tool calls, downloading the files a thread produced, or configuring a workspace (members, assistants, knowledge and skills, rules, core memory), building automations (app events, schedules, on-demand routines) and connecting the app accounts they use, through the public API (/api/v1/workspaces) or the CLI (devic workspaces / devic ws)."
 ---
 
 # Devic Workspaces
@@ -71,6 +71,8 @@ devic ws list --search ventas --summary            # workspaces, with unread/thr
 devic ws threads list --unread                      # unread threads across EVERY workspace
 devic ws threads list --search "renovaciones"       # matches thread title OR workspace name
 devic ws threads list --workspace <wid> --limit 50 --offset 50
+devic ws search factura PO-88123                    # what was SAID: message text, threads and DMs
+devic ws search --phrase "acción solar" --workspace <wid>
 ```
 
 The same calls through the API:
@@ -78,12 +80,14 @@ The same calls through the API:
 ```http
 GET /api/v1/workspaces?search=ventas&withSummary=true
 GET /api/v1/workspaces/threads?unread=true&search=renovaciones&limit=20&offset=0
+GET /api/v1/workspaces/messages/search?query=factura%20PO-88123&limit=20
 ```
 
 - **Search** ignores case and accents, and every word must appear.
 - **Unread** means messages from others after your last read, or a thread marked unread by hand.
 - **Thread rows** carry `unreadCount`, `unreadMentionCount`, `waitingForMe` (a question or an approval waiting for you) and `activeRunCount`.
 - **Pagination** uses `offset` and `limit`, with a limit of at most 100. The response carries `total` and `hasMore`.
+- **Message search** (`ws search`, `/messages/search`) finds text inside messages, newest first, with an `excerpt` and `highlights`; page with `nextCursor`; read around a hit with `threads messages <wid> <tid> --after <seq-1>`. `searchIncomplete: true` means narrow it, not "nothing else".
 
 ## 3. Read a thread
 
