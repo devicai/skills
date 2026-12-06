@@ -128,6 +128,8 @@ Messages written in the apps have no `origin`.
 | POST | `/api/v1/workspaces/onboarding/discovery/{canvas\|workspaces\|threads}` | As the onboarding tools `onboarding_update_canvas` / `_propose_workspace` / `_propose_thread` (threads without attachments) |
 | POST | `/api/v1/workspaces/onboarding/discovery/emails` | `{ source?, emails: [{ id, subject, from, date, threadId?, opened? }] }` (≤200, metadata only) |
 | POST | `/api/v1/workspaces/onboarding/discovery/{steps\|finish}` | `{ text }` progress line; finish |
+| POST | `/api/v1/workspaces/onboarding/discovery/workspaces/{key}/confirm` | `{ threads?: string[], invite?: string[] }`: creates a proposed workspace as the canvas button and invites key actors of its brief; returns `{ workspaceId, invitations?: [{ email, status, error? }], state }`. Person tokens only, on the person's yes |
+| POST | `/api/v1/workspaces/onboarding/discovery/workspaces/{key}/dismiss` | `{ thread? }`: dismisses a proposed workspace or one of its threads |
 | POST | `/api/v1/workspaces/{wid}/automations/schedule-preview` | Preview a schedule |
 | GET | `/api/v1/workspaces/{wid}/automation-runs` | Its runs |
 | GET | `/api/v1/workspaces/{wid}/automation-runs/{id}` | One run (`/summary`, `/input`) |
