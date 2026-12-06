@@ -56,7 +56,8 @@ Use `-o json` whenever you parse an output.
    devic ws connections list <workspaceId> -o json
    ```
    Pick an `active` connection of `scope: "user"` for `gmail`, `outlook` or
-   `zoho_mail`, then:
+   `zoho_mail`, then (it may show `granted: false`, not yet enabled in that
+   workspace: `start` enables it):
    ```bash
    devic ws discovery start --connection <connectionId> --agent-name "Claude Code"
    ```
@@ -81,11 +82,11 @@ The brief names Devic's assistant tools; you run their CLI equivalents:
 
 | In the brief | Run |
 |---|---|
-| `onboarding_update_canvas` | `devic ws discovery canvas <widget> --status searching\|ready --data '<json>'` |
+| `onboarding_update_canvas` | `devic ws discovery canvas <widget> --status searching\|ready --data '<json>' [--title '…'] [--summary '…']` |
 | `onboarding_propose_workspace` | `devic ws discovery propose-workspace --data '<json>'` |
 | `onboarding_propose_thread` | `devic ws discovery propose-thread --data '<json>'` (no attachments: name the relevant files in `intro`) |
-| `workspace_search_integrations` | `devic ws integrations search <workspaceId> "<query>"` |
-| `search_web`, `web_extract` | your own web tools |
+| `workspace_search_integrations` | `devic ws integrations search <workspaceId> "<query>"` (use each result's `id` as the widget's `slug`) |
+| `search_web`, `web_extract` | your own web tools (there is no `load_tools` for you) |
 
 While you work:
 
@@ -95,8 +96,12 @@ While you work:
   ```
   `opened: true` when you read the body, not only the listing. (Reads through
   `devic ws tools run` are recorded by Devic; do not report them again.)
-- Tell the user what you are doing, one short line at a time:
-  `devic ws discovery step "Reading the sent emails of November"`.
+- Tell the user what you are doing, one short line at a time, **in the
+  language of their emails** (like everything you publish), e.g. for a
+  Spanish mailbox: `devic ws discovery step "Leyendo los correos enviados de noviembre"`.
+- In each proposed workspace's `brief.keyActors`, give the exact email of
+  every person you name: when creating the workspace, the user chooses which
+  of them to invite. Never email or invite anyone yourself.
 - Build the canvas step by step (the user is watching): publish a widget as
   soon as you know something, update it after each page, send the complete
   data every time (omitted fields keep their previous value, but lists are
@@ -119,6 +124,10 @@ and is not part of the discovery.
 ```bash
 devic ws discovery finish
 ```
+
+It prints a short summary (emails reviewed and opened, widgets, proposals).
+Afterwards `devic ws discovery status` reads `idle` with `agent.finishedAt`
+set: that is the finished state.
 
 Then tell the user, briefly, what you found and that they can review it in
 Devic: confirm or dismiss each proposed workspace and thread, invite the
