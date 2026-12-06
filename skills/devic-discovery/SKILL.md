@@ -1,0 +1,137 @@
+---
+name: devic-discovery
+description: "Run the Devic onboarding discovery for the user from their own computer: read their mailbox here (with the mail access you already have, or their mailbox connected in Devic), work out their company, role, colleagues, current work and tools, and publish only the results on the discovery canvas they watch in Devic, through the Devic CLI (devic ws discovery). Use when the user pastes the discovery prompt from Devic, or asks you to set up Devic / their Devic workspaces from their email."
+---
+
+# Devic discovery, run by the user's coding agent
+
+Devic's onboarding **discovery** reads a person's recent email to understand
+how they work (company, role, the people they work with, what they are working
+on, the tools they use) and proposes how to set up Devic for them: workspaces
+for their departments and main clients, threads for their live projects, apps
+to connect and automations.
+
+In this mode **you** do the reading, on the user's computer. The content of
+their email stays here. Devic receives only your conclusions:
+
+- the canvas widgets (company, role, colleagues, workspaces, integrations, automations, progress);
+- the proposed workspaces and threads (previews: the user confirms them in Devic);
+- the list of emails you looked at: **id, sender, subject, date** (never the body);
+- one-line progress steps.
+
+Never send email bodies, attachments, or quotes longer than a sentence. Do not
+put passwords, bank details or other secrets in anything you publish.
+
+---
+
+## 1. The Devic CLI, logged in as the user
+
+```bash
+devic --version || npm install -g @devicai/cli     # needs 0.30.0 or later
+devic auth status
+devic auth login                                    # opens the browser: the user signs in to Devic
+```
+
+Use the user's own login (`devic auth login`), never an API key alone: the
+discovery belongs to a person. If the prompt you received names a Devic
+environment (`DEVIC_BASE_URL`, `--frontend-url`), use it for every command.
+
+Use `-o json` whenever you parse an output.
+
+## 2. Choose the mailbox — your own access first
+
+1. **Mail access you already have** (a Gmail, Outlook, Zoho Mail or IMAP MCP
+   server or tool on this computer): use it. This keeps the email entirely on
+   this computer. If you have several, ask the user which one is their work
+   email.
+   ```bash
+   devic ws discovery start --mailbox-source gmail --mailbox-email ana@acme.com --agent-name "Claude Code"
+   ```
+   `--mailbox-source` is `gmail`, `outlook`, `zoho_mail` or `email` (anything else).
+
+2. **Otherwise, the user's mailbox connected in Devic.** Find their personal
+   workspace and its connections:
+   ```bash
+   devic ws discovery status -o json          # field workspaceId: the user's personal workspace
+   devic ws connections list <workspaceId> -o json
+   ```
+   Pick an `active` connection of `scope: "user"` for `gmail`, `outlook` or
+   `zoho_mail`, then:
+   ```bash
+   devic ws discovery start --connection <connectionId> --agent-name "Claude Code"
+   ```
+   You read it with `devic ws tools run` (read-only tools run at once). The
+   email passes through Devic to reach you but Devic keeps nothing of its
+   content; it records only which emails you looked at.
+
+3. **No mailbox at all**: connect one, then go to 2.
+   ```bash
+   devic ws connections connect <workspaceId> gmail --scope user     # or outlook | zoho_mail
+   ```
+   Give the user the printed link, wait until they finish the consent screen
+   (`devic ws connections list` shows it `active`), then start.
+
+## 3. Follow the instructions `start` prints
+
+`devic ws discovery start` (and `devic ws discovery instructions`) prints the
+complete brief: what to find, in which order, what each widget contains and how
+to pace the canvas. `-o json` adds `tools`: the exact argument schemas.
+
+The brief names Devic's assistant tools; you run their CLI equivalents:
+
+| In the brief | Run |
+|---|---|
+| `onboarding_update_canvas` | `devic ws discovery canvas <widget> --status searching\|ready --data '<json>'` |
+| `onboarding_propose_workspace` | `devic ws discovery propose-workspace --data '<json>'` |
+| `onboarding_propose_thread` | `devic ws discovery propose-thread --data '<json>'` (no attachments: name the relevant files in `intro`) |
+| `workspace_search_integrations` | `devic ws integrations search <workspaceId> "<query>"` |
+| `search_web`, `web_extract` | your own web tools |
+
+While you work:
+
+- After each page of emails you read **with your own access**, report them:
+  ```bash
+  devic ws discovery emails --data '{"source":"gmail","emails":[{"id":"<message id>","subject":"…","from":"Ana <ana@acme.com>","date":"2026-12-01T10:00:00Z","opened":true}]}'
+  ```
+  `opened: true` when you read the body, not only the listing. (Reads through
+  `devic ws tools run` are recorded by Devic; do not report them again.)
+- Tell the user what you are doing, one short line at a time:
+  `devic ws discovery step "Reading the sent emails of November"`.
+- Build the canvas step by step (the user is watching): publish a widget as
+  soon as you know something, update it after each page, send the complete
+  data every time (omitted fields keep their previous value, but lists are
+  replaced).
+- Read from the newest email backwards, up to 90 days. Read only: never send,
+  delete, move or label anything.
+
+Reading through Devic:
+
+```bash
+devic ws tools list <workspaceId> <connectionId>                       # readOnly: yes = runs at once
+devic ws tools run <workspaceId> <connectionId> GMAIL_FETCH_EMAILS --data '{"max_results":25,"include_payload":false}' -o json
+```
+
+Use read-only tools only. Any other tool needs the user's approval in Devic
+and is not part of the discovery.
+
+## 4. Finish
+
+```bash
+devic ws discovery finish
+```
+
+Then tell the user, briefly, what you found and that they can review it in
+Devic: confirm or dismiss each proposed workspace and thread, invite the
+colleagues, connect the apps and design the automations from the canvas.
+Nothing is created until they confirm it there.
+
+## Errors
+
+| Error | Meaning |
+|---|---|
+| `DISCOVERY_REQUIRES_USER` | You are using an API key alone: log in as the user (`devic auth login`). |
+| `DISCOVERY_AGENT_NOT_STARTED` | Run `devic ws discovery start` first (or again, after `finish`). |
+| `DISCOVERY_ASSISTANT_RUNNING` | Devic's own assistant is running the discovery now: wait or let the user stop it. |
+| `DISCOVERY_CONNECTION_NOT_SUPPORTED` | That connection is not the user's own Gmail/Outlook/Zoho Mail. |
+| `WORKSPACE_CONNECTION_NOT_ENABLED` | `devic ws connections enable <workspaceId> <connectionId>`. |
+| `INVALID_DISCOVERY_WIDGET` | Widgets: progress, company, role, colleagues, workspaces, integrations, automations. |

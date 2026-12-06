@@ -102,6 +102,14 @@ devic ws connections list <wid>
 devic ws connections connect <wid> <integration> --scope workspace|user [--name] [--auth-scheme]   # prints the authorization link
 devic ws connections reconnect <wid> <connectionId>
 devic ws connections enable|disable <wid> <connectionId>
+devic ws tools list <wid> <connectionId>                     # tools of an account; readOnly ones run at once
+devic ws tools run <wid> <connectionId> <TOOL> [--data <json|file|->] [--request <id>] [--wait] [--timeout <s>]   # writes: approval link first
+devic ws tools request <wid> <requestId>                     # pending | approved | rejected | executed | failed
+devic ws discovery status|instructions|finish                # onboarding discovery run by your coding agent (see the devic-discovery skill)
+devic ws discovery start [--connection <cid> | --mailbox-source <gmail|outlook|zoho_mail|email> --mailbox-email <e>] [--agent-name <n>]
+devic ws discovery canvas <widget> --status searching|ready --data <json>
+devic ws discovery propose-workspace|propose-thread|emails --data <json>
+devic ws discovery step "<text>"
 devic ws automations runs <wid> [--automation <id>] [--status] [--query k=v]...
 devic ws automations run <wid> <runId> [--summary] | rerun <wid> <runId>
 ```
