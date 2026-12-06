@@ -128,7 +128,8 @@ devic ws discovery finish
 
 It prints a short summary (emails reviewed and opened, widgets, proposals).
 Afterwards `devic ws discovery status` reads `idle` with `agent.finishedAt`
-set: that is the finished state.
+set: that is the finished state. You can still adjust the widgets and proposals
+afterwards (`canvas`, `propose-workspace`, `propose-thread`) without starting again.
 
 Then tell the user, briefly, what you found. They can review it on the
 canvas in Devic, or set it up with you (section 5). Nothing is created until
@@ -184,7 +185,7 @@ prints a link for the user to authorize. You never handle their credentials.
 | Error | Meaning |
 |---|---|
 | `DISCOVERY_REQUIRES_USER` | You are using an API key alone: log in as the user (`devic auth login`). |
-| `DISCOVERY_AGENT_NOT_STARTED` | Run `devic ws discovery start` first (or again, after `finish`). |
+| `DISCOVERY_AGENT_NOT_STARTED` | Run `devic ws discovery start` first. After `finish`, `canvas`, `propose-workspace` and `propose-thread` still work (to adjust on the user's feedback); only `emails` and `step` need a new `start`, which restarts the steps. |
 | `DISCOVERY_ASSISTANT_RUNNING` | Devic's own assistant is running the discovery now: wait or let the user stop it. |
 | `DISCOVERY_CONNECTION_NOT_SUPPORTED` | That connection is not the user's own Gmail/Outlook/Zoho Mail. |
 | `WORKSPACE_CONNECTION_NOT_ENABLED` | `devic ws connections enable <workspaceId> <connectionId>`. |
