@@ -30,6 +30,7 @@ put passwords, bank details or other secrets in anything you publish.
 devic --version || npm install -g @devicai/cli     # needs 0.30.0 or later
 devic auth status
 devic auth login                                    # opens the browser: the user signs in to Devic
+# If the prompt names a domain (--frontend-url https://workspaces.devic.ai), use that exact login.
 ```
 
 Use the user's own login (`devic auth login`), never an API key alone: the
@@ -159,8 +160,12 @@ actors of the workspace's brief can be invited, with the exact email shown:
 devic ws discovery confirm <workspaceKey> --invite ana@client.com,luis@client.com
 ```
 
-Each invitation is reported on its own (`invited` or `failed` with the
-reason); a failed one does not undo the workspace.
+People of the user's organization are invited at once, each reported on its
+own (`invited` or `failed` with the reason); a failed one does not undo the
+workspace. People outside the organization (clients, suppliers) are **not**
+sent: the reply lists them under `pendingInvitations` with an `approvalUrl`.
+Give the user that link exactly as it is: they send (or cancel) those
+invitations themselves in Devic. You cannot send them for the user.
 
 **Automations.** Install and follow the devic-workspaces skill
 (`npx skills add devicai/skills --skill devic-workspaces`), section
@@ -184,6 +189,7 @@ prints a link for the user to authorize. You never handle their credentials.
 | `DISCOVERY_CONNECTION_NOT_SUPPORTED` | That connection is not the user's own Gmail/Outlook/Zoho Mail. |
 | `WORKSPACE_CONNECTION_NOT_ENABLED` | `devic ws connections enable <workspaceId> <connectionId>`. |
 | `DISCOVERY_INVITEE_NOT_IN_BRIEF` | Only key actors of that workspace's brief can be invited: add them to the brief with `propose-workspace` first. |
+| `DISCOVERY_NO_PENDING_INVITES` | Those invitations were already sent or cancelled by the user. |
 | `DISCOVERY_INVITE_NEEDS_OWN_WORKSPACE` | The threads went to the user's own workspace: nobody can be invited there. |
 | `WORKSPACE_CONNECTION_BUSY` | Another call is using that connection: the CLI retries; run reads one after another. |
 | `INVALID_DISCOVERY_WIDGET` | Widgets: progress, company, role, colleagues, workspaces, integrations, automations. |
