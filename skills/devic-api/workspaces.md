@@ -123,7 +123,7 @@ Messages written in the apps have no `origin`.
 | POST | `/api/v1/workspaces/{wid}/connections/{cid}/tools/{name}/run` | `{ arguments, requestId? }` → `{ status: "completed", result }`, or for a non-read-only tool `{ status: "approval_required", requestId, approvalUrl, expiresAt }`. The person approves in the app; the same call with `requestId` and the same arguments runs it once. Persons only (`PERSON_TOOLS_REQUIRE_USER`) |
 | GET | `/api/v1/workspaces/{wid}/tool-requests/{id}` | `state`: pending, approved, rejected, running, executed, failed |
 | GET | `/api/v1/workspaces/onboarding/discovery` | The discovery canvas (status, `mode`: assistant \| agent, widgets, plan, `agent.steps`) |
-| POST | `/api/v1/workspaces/onboarding/discovery/agent` | `{ connectionId? \| mailbox?: { source, email }, agentName? }` starts agent mode; returns `{ workspaceId, mailbox, instructions, tools }` |
+| POST | `/api/v1/workspaces/onboarding/discovery/agent` | `{ connectionId? \| mailbox?: { source, email }, slackConnectionId?, agentName? }` starts agent mode; the user's Slack connected in Devic (the first one, or `slackConnectionId`) is read too and proposes up to 3 workspaces of kind `channel`. Returns `{ workspaceId, mailbox, instructions, tools }` |
 | GET | `/api/v1/workspaces/onboarding/discovery/agent/instructions` | Same `instructions` and `tools` |
 | POST | `/api/v1/workspaces/onboarding/discovery/{canvas\|workspaces\|threads}` | As the onboarding tools `onboarding_update_canvas` / `_propose_workspace` / `_propose_thread` (threads without attachments) |
 | POST | `/api/v1/workspaces/onboarding/discovery/emails` | `{ source?, emails: [{ id, subject, from, date, threadId?, opened? }] }` (≤200, metadata only) |

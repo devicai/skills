@@ -54,6 +54,7 @@ Use `-o json` whenever you parse an output.
    ```bash
    devic ws discovery start --connection <connectionId> --agent-name "Claude Code"
    ```
+   (The user's Slack, if connected in Devic, is read too: see 2b.)
    You read it with `devic ws tools run` (read-only tools run at once). The
    email passes through Devic to reach you but Devic keeps nothing of its
    content; it records only which emails you looked at.
@@ -73,6 +74,39 @@ Use `-o json` whenever you parse an output.
    ```
    Give the user the printed link, wait until they finish the consent screen
    (`devic ws connections list` shows it `active`), then start.
+
+## 2b. Slack — a second source, next to the mailbox
+
+Slack is optional and never replaces the mailbox: it **complements** what the
+email shows (internal colleagues, internal projects and decisions, the tools
+the team uses) and gives the user's **top 3 internal channels**, proposed as
+workspaces.
+
+- **Slack connected in Devic** (an `active` `scope: "user"` connection of
+  integration `slack` in `devic ws connections list`): `start` picks it up by
+  itself (`--slack <connectionId>` to choose one) and its instructions add a
+  *Reading Slack* section. Read it with `devic ws tools run` (read-only tools only).
+- **Otherwise, your own Slack access** (a Slack MCP server or tool on this
+  computer): read it with your own read-only tools, as the instructions' Slack
+  section says.
+- **Neither**: skip Slack. If the user wants it, they connect it from the
+  discovery canvas (the Slack card) or with
+  `devic ws connections connect <workspaceId> slack --scope user`.
+
+What to do with it (the brief says it in full):
+
+- Read it after the first pages of email, to confirm and complete them, not to
+  repeat them. Summarize, never copy messages, and never post, react or join
+  channels.
+- Propose the user's **top 3 internal channels** (most active in the last 90
+  days, with the user taking part; not announcements, social, bot-only or
+  shared with other organizations) with `propose-workspace` and
+  `"kind": "channel"`, `"channel": "#name"`. Their `brief.keyActors` are the
+  channel's most active **internal** members with their exact work email from
+  Slack: the user chooses whom to invite when creating it, and colleagues are
+  invited at once. When a department workspace would be the same team as one
+  of those channels, propose only the channel.
+- Slack messages are not reported with `devic ws discovery emails`.
 
 ## 3. Follow the instructions `start` prints
 
@@ -190,6 +224,7 @@ prints a link for the user to authorize. You never handle their credentials.
 | `DISCOVERY_AGENT_NOT_STARTED` | Run `devic ws discovery start` first. After `finish`, `canvas`, `propose-workspace` and `propose-thread` still work (to adjust on the user's feedback); only `emails` and `step` need a new `start`, which restarts the steps. |
 | `DISCOVERY_ASSISTANT_RUNNING` | Devic's own assistant is running the discovery now: wait or let the user stop it. |
 | `DISCOVERY_CONNECTION_NOT_SUPPORTED` | That connection is not the user's own Gmail/Outlook/Zoho Mail. |
+| `DISCOVERY_SLACK_CONNECTION_NOT_SUPPORTED` | `--slack` is not the user's own active Slack connection. |
 | `WORKSPACE_CONNECTION_NOT_ENABLED` | `devic ws connections enable <workspaceId> <connectionId>`. |
 | `DISCOVERY_INVITEE_NOT_IN_BRIEF` | Only key actors of that workspace's brief can be invited: add them to the brief with `propose-workspace` first. |
 | `DISCOVERY_NO_PENDING_INVITES` | Those invitations were already sent or cancelled by the user. |
