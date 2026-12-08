@@ -1,6 +1,6 @@
 ---
 name: devic-discovery
-description: "Run the Devic onboarding discovery for the user from their own computer: read their mailbox here (with the mail access you already have, or their mailbox connected in Devic), work out their company, role, colleagues, current work and tools, and publish only the results on the discovery canvas they watch in Devic, through the Devic CLI (devic ws discovery); then, on their explicit yes, create the workspaces, invite people and set up the automations. Use when the user pastes the discovery prompt from Devic, or asks you to set up Devic / their Devic workspaces from their email."
+description: "Run the Devic onboarding discovery for the user from their own computer: read their mailbox (the one connected in Devic, or with the mail access you already have when none is), work out their company, role, colleagues, current work and tools, and publish only the results on the discovery canvas they watch in Devic, through the Devic CLI (devic ws discovery); then, on their explicit yes, create the workspaces, invite people and set up the automations. Use when the user pastes the discovery prompt from Devic, or asks you to set up Devic / their Devic workspaces from their email."
 ---
 
 # Devic discovery, run by the user's coding agent
@@ -39,25 +39,17 @@ environment (`DEVIC_BASE_URL`, `--frontend-url`), use it for every command.
 
 Use `-o json` whenever you parse an output.
 
-## 2. Choose the mailbox — your own access first
+## 2. Choose the mailbox — the one connected in Devic first
 
-1. **Mail access you already have** (a Gmail, Outlook, Zoho Mail or IMAP MCP
-   server or tool on this computer): use it. This keeps the email entirely on
-   this computer. If you have several, ask the user which one is their work
-   email.
-   ```bash
-   devic ws discovery start --mailbox-source gmail --mailbox-email ana@acme.com --agent-name "Claude Code"
-   ```
-   `--mailbox-source` is `gmail`, `outlook`, `zoho_mail` or `email` (anything else).
-
-2. **Otherwise, the user's mailbox connected in Devic.** Find their personal
-   workspace and its connections:
+1. **The user's mailbox connected in Devic.** Find their personal workspace
+   and its connections:
    ```bash
    devic ws discovery status -o json          # field workspaceId: the user's personal workspace
    devic ws connections list <workspaceId> -o json
    ```
    Pick an `active` connection of `scope: "user"` for `gmail`, `outlook` or
-   `zoho_mail`, then (it may show `granted: false`, not yet enabled in that
+   `zoho_mail` (if there are several, ask the user which one is their work
+   email), then (it may show `granted: false`, not yet enabled in that
    workspace: `start` enables it):
    ```bash
    devic ws discovery start --connection <connectionId> --agent-name "Claude Code"
@@ -66,7 +58,16 @@ Use `-o json` whenever you parse an output.
    email passes through Devic to reach you but Devic keeps nothing of its
    content; it records only which emails you looked at.
 
-3. **No mailbox at all**: connect one, then go to 2.
+2. **No mailbox connected in Devic: read it with your own access** (a Gmail,
+   Outlook, Zoho Mail or IMAP MCP server or tool you already have on this
+   computer). The email then stays entirely on this computer. If you have
+   several, ask the user which one is their work email.
+   ```bash
+   devic ws discovery start --mailbox-source gmail --mailbox-email ana@acme.com --agent-name "Claude Code"
+   ```
+   `--mailbox-source` is `gmail`, `outlook`, `zoho_mail` or `email` (anything else).
+
+3. **Neither**: connect one in Devic, then go to 1.
    ```bash
    devic ws connections connect <workspaceId> gmail --scope user     # or outlook | zoho_mail
    ```
@@ -113,7 +114,8 @@ While you work:
 Reading through Devic:
 
 ```bash
-devic ws tools list <workspaceId> <connectionId>                       # readOnly: yes = runs at once
+devic ws tools list <workspaceId> <connectionId>                       # names only; readOnly: yes = runs at once
+devic ws tools list <workspaceId> <connectionId> --tool GMAIL_FETCH_EMAILS -o json   # its arguments schema
 devic ws tools run <workspaceId> <connectionId> GMAIL_FETCH_EMAILS --data '{"max_results":25,"include_payload":false}' -o json
 ```
 

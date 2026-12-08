@@ -119,7 +119,7 @@ Messages written in the apps have no `origin`.
 | GET/POST | `/api/v1/workspaces/{wid}/connections` | Connected accounts; start a connection (authorization link) |
 | POST | `/api/v1/workspaces/{wid}/connections/{cid}/reconnect` | A new authorization link |
 | POST/DELETE | `/api/v1/workspaces/{wid}/connections/{cid}/grant` | Enable or disable your own account here |
-| GET | `/api/v1/workspaces/{wid}/connections/{cid}/tools` | `{ items: [{ name, description, parameters, readOnly }] }` |
+| GET | `/api/v1/workspaces/{wid}/connections/{cid}/tools` | `{ items: [{ name, description, readOnly }] }` (first line of each description). `?tool=a,b` returns those tools with the full description and `parameters` (arguments schema) |
 | POST | `/api/v1/workspaces/{wid}/connections/{cid}/tools/{name}/run` | `{ arguments, requestId? }` → `{ status: "completed", result }`, or for a non-read-only tool `{ status: "approval_required", requestId, approvalUrl, expiresAt }`. The person approves in the app; the same call with `requestId` and the same arguments runs it once. Persons only (`PERSON_TOOLS_REQUIRE_USER`) |
 | GET | `/api/v1/workspaces/{wid}/tool-requests/{id}` | `state`: pending, approved, rejected, running, executed, failed |
 | GET | `/api/v1/workspaces/onboarding/discovery` | The discovery canvas (status, `mode`: assistant \| agent, widgets, plan, `agent.steps`) |
