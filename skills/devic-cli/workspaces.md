@@ -106,7 +106,7 @@ devic ws tools list <wid> <connectionId> [--tool <name,…>]  # tools of an acco
 devic ws tools run <wid> <connectionId> <TOOL> [--data <json|file|->] [--request <id>] [--wait] [--timeout <s>]   # writes: approval link first
 devic ws tools request <wid> <requestId>                     # pending | approved | rejected | executed | failed
 devic ws discovery status|instructions|finish                # onboarding discovery run by your coding agent (see the devic-discovery skill)
-devic ws discovery start [--connection <cid> | --mailbox-source <gmail|outlook|zoho_mail|email> --mailbox-email <e>] [--agent-name <n>]
+devic ws discovery start [--connection <cid> | --mailbox-source <gmail|outlook|zoho_mail|email> --mailbox-email <e>] [--slack <cid>] [--agent-name <n>]
 devic ws discovery canvas <widget> --status searching|ready --data <json> [--title <t>] [--summary <s>]
 devic ws discovery propose-workspace|propose-thread|emails --data <json>
 devic ws discovery step "<text>"
