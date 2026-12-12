@@ -151,9 +151,9 @@ full.
   (`limit`, `offset`).
 - `GET /graph/entities/{id}`: the node and every fact touching it, invalidated
   ones included (`invalidAt` set).
-- `GET /graph/explore?entityName=Ana&depth=2`: nodes within `depth` hops (1-3)
-  with their distance, and the live facts joining them. `entityId` instead of
-  `entityName` targets one node exactly.
+- `GET /graph/explore?nodeName=Ana&depth=2`: nodes within `depth` hops (1-3)
+  with their distance, and the live facts joining them. `nodeId` instead of
+  `nodeName` targets one node exactly (`entityId` is the bucket here).
 - `GET /graph/facts?includeInvalid=true&sessionId=…`: `includeInvalid` adds the
   history; `sessionId` keeps what one conversation taught.
 - `GET /graph/episodes?status=failed`: `pending`, `processing`, `done`,

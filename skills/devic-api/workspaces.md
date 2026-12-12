@@ -427,7 +427,7 @@ POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/search     { "quer
 POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/query      { "query": "MATCH …" }
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities?query=
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities/{id}
-GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/explore?entityName=&depth=
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/explore?nodeName=&depth=
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts?includeInvalid=true&threadId={tid}
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/episodes?threadId={tid}
 POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/remember   { "content": "…" }
