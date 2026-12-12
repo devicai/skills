@@ -109,6 +109,8 @@ Messages written in the apps have no `origin`.
 | GET | `/api/v1/workspaces/{wid}/threads/{tid}/files/{fileId}/download` | Download a file (binary) |
 | GET/POST | `/api/v1/workspaces/{wid}/assistants/{aid}/memory/core` | Core memory of an assistant |
 | PATCH/DELETE | `/api/v1/workspaces/{wid}/assistants/{aid}/memory/core/{entryId}` | Edit or delete a memory entry |
+| GET | `/api/v1/workspaces/{wid}/memory/buckets` | Memory bucket of each assistant, with counts |
+| GET/POST/PATCH/DELETE | `/api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/…` | Explore, search and edit an assistant's memory graph (see *Memory graph*) |
 | GET/POST | `/api/v1/workspaces/{wid}/automations` | List automations, or create an empty draft |
 | GET | `/api/v1/workspaces/{wid}/automations/{capabilities\|destinations\|connections\|triggers}` | What a draft can use (see *Composing a draft*) |
 | PUT | `/api/v1/workspaces/{wid}/automations/{id}/draft` | Save the next draft version |
@@ -401,6 +403,61 @@ DELETE /api/v1/workspaces/{wid}/assistants/{aid}/memory/core/{entryId}
 - `section` is one of `persona`, `instructions`, `decisions` or `profile`.
 - `content` is at most 4000 characters.
 - Reading needs `read`; editing needs `write`.
+
+## Memory graph
+
+Each assistant of a workspace has its own memory bucket: the knowledge graph it
+learns from the workspace's threads. The bucket is always that assistant's in
+that workspace; the caller never names one.
+
+```http
+GET /api/v1/workspaces/{wid}/memory/buckets
+```
+
+```json
+{ "data": [ { "assistantId": "…", "assistantName": "Helper", "entities": 42, "facts": 118, "episodes": 37, "coreMemories": 3, "sizeBytes": 524288, "lastActivityAt": "…" } ] }
+```
+
+The graph routes are those of `memory.md › Knowledge graph`, with the same
+bodies and answers, under the assistant:
+
+```http
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph
+POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/search     { "query": "…" }
+POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/query      { "query": "MATCH …" }
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities?query=
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities/{id}
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/explore?entityName=&depth=
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts?includeInvalid=true&threadId={tid}
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/episodes?threadId={tid}
+POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/remember   { "content": "…" }
+POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities
+PATCH  /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities/{id}
+DELETE /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities/{id}
+POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities/merge
+POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts
+PATCH  /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts/{id}
+DELETE /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts/{id}
+```
+
+- **By thread:** `threadId` on `facts` and `episodes` keeps what one thread of
+  the workspace taught (its messages are the episodes; the facts are the ones
+  those episodes stated). With `includeInvalid=true` you also see what that
+  thread later turned out to be wrong about.
+- `search` is the Memory screen's search: `recall` plus `graphAnswer`.
+- Reading (searches included) needs `read`. Writing needs the permission to
+  edit the workspace's memory (`editCoreMemory`, the same as core memory).
+- OAuth: `workspaces:read` covers reads, `search` and `query`;
+  `workspaces:write` the rest.
+- MCP tools: `workspaces_list_memory_buckets`, `workspaces_get_memory_graph`,
+  `workspaces_search_memory`, `workspaces_query_memory_graph`,
+  `workspaces_list_memory_entities`, `workspaces_get_memory_entity`,
+  `workspaces_explore_memory`, `workspaces_list_memory_facts`,
+  `workspaces_list_memory_episodes`, `workspaces_remember_in_memory`,
+  `workspaces_create_memory_entity`, `workspaces_update_memory_entity`,
+  `workspaces_delete_memory_entity`, `workspaces_merge_memory_entities`,
+  `workspaces_create_memory_fact`, `workspaces_update_memory_fact`,
+  `workspaces_delete_memory_fact`.
 
 ## Automations
 

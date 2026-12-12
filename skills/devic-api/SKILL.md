@@ -1,6 +1,6 @@
 ---
 name: devic-api
-description: Devic AI Platform API reference for assistants, agents, tool servers, code snippets, workspaces (threads, messages, unread, documents, memory, skills, automations), knowledge documents and skills, projects, app integrations and triggers, tenants (multi-tenant cost & usage limits) and tenant sessions (signed tokens for browser credentials). Use when working with Devic API endpoints, creating integrations, or building applications that interact with the Devic platform.
+description: Devic AI Platform API reference for assistants, agents, tool servers, code snippets, workspaces (threads, messages, unread, documents, memory, skills, automations), long-term memory graphs (buckets, search, explore, edit), knowledge documents and skills, projects, app integrations and triggers, tenants (multi-tenant cost & usage limits) and tenant sessions (signed tokens for browser credentials). Use when working with Devic API endpoints, creating integrations, or building applications that interact with the Devic platform.
 ---
 
 # Devic API
@@ -370,6 +370,15 @@ Connect third-party apps (Gmail, Drive, HubSpot, …) and start agents or assist
 **Base paths:** `/api/v1/integrations` · `/api/v1/triggers`
 
 For detailed documentation, see [integrations.md](integrations.md).
+
+### Memory
+
+Long-term memory buckets: list them, search one the way the Memory screen does
+(recall + an answer from querying the graph), explore nodes, facts and their
+history, remember text, and edit nodes and relationships. Workspace assistants'
+memory has its own routes under the workspace.
+
+For detailed documentation, see [memory.md](memory.md).
 
 ### 16. Workspaces API
 
