@@ -490,6 +490,7 @@ GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities?query=
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities/{id}
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/explore?nodeName=&depth=
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts?includeInvalid=true&threadId={tid}
+GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts/{id}/evidence
 GET    /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/episodes?threadId={tid}
 POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/remember   { "content": "…" }
 POST   /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/entities
@@ -505,7 +506,13 @@ DELETE /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts/{id}
   the workspace taught (its messages are the episodes; the facts are the ones
   those episodes stated). With `includeInvalid=true` you also see what that
   thread later turned out to be wrong about.
-- `search` is the Memory screen's search: `recall` plus `graphAnswer`.
+- `search` is the Memory screen's search: `recall` plus `graphAnswer`. With
+  `threadId` in the body it searches only what that thread stated, also what
+  was updated later, without `graphAnswer`.
+- **Who said it:** `facts/{id}/evidence` gives each source's `author`,
+  `thread { id, title }`, `message { id, seq }` and `excerpt`. Read around it
+  with `GET …/threads/{tid}/messages?after={seq - 1}`. A message deleted since
+  has `messageDeleted: true` and no excerpt.
 - Reading (searches included) needs `read`. Writing needs the permission to
   edit the workspace's memory (`editCoreMemory`, the same as core memory).
 - OAuth: `workspaces:read` covers reads, `search` and `query`;
@@ -514,6 +521,7 @@ DELETE /api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/facts/{id}
   `workspaces_search_memory`, `workspaces_query_memory_graph`,
   `workspaces_list_memory_entities`, `workspaces_get_memory_entity`,
   `workspaces_explore_memory`, `workspaces_list_memory_facts`,
+  `workspaces_get_memory_fact_evidence`,
   `workspaces_list_memory_episodes`, `workspaces_remember_in_memory`,
   `workspaces_create_memory_entity`, `workspaces_update_memory_entity`,
   `workspaces_delete_memory_entity`, `workspaces_merge_memory_entities`,
