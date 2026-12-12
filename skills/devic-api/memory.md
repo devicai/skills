@@ -169,7 +169,9 @@ POST /api/v1/memory/graph/remember?entityId=…
 { "content": "Ana García leads Fénix since July 2026. Fénix is funded by Acme.", "extraction": "graph" }
 ```
 
-It returns the queued episode. `extraction: "facts"` stores standalone
+It returns the queued episode, or `episode: null` when the bucket already got
+that exact text: it is not learned twice, even if its nodes were deleted since
+(create them directly, or reword it). `extraction: "facts"` stores standalone
 statements without nodes. `name`, `occurredAt` (ISO 8601) and `sessionId` are
 optional.
 
