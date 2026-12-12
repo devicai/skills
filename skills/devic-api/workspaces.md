@@ -109,6 +109,9 @@ Messages written in the apps have no `origin`.
 | GET | `/api/v1/workspaces/{wid}/threads/{tid}/files/{fileId}/download` | Download a file (binary) |
 | GET/POST | `/api/v1/workspaces/{wid}/assistants/{aid}/memory/core` | Core memory of an assistant |
 | PATCH/DELETE | `/api/v1/workspaces/{wid}/assistants/{aid}/memory/core/{entryId}` | Edit or delete a memory entry |
+| GET/POST | `/api/v1/workspaces/{wid}/work` | Work in progress: list, or save a note (see *Work in progress*) |
+| GET | `/api/v1/workspaces/{wid}/work/context` | What to read to resume work: notes, core memory and related facts |
+| GET/PATCH/DELETE | `/api/v1/workspaces/{wid}/work/{id}` | Read, update, close or delete a note (`/merge` joins a duplicate) |
 | GET | `/api/v1/workspaces/{wid}/memory/buckets` | Memory bucket of each assistant, with counts |
 | GET/POST/PATCH/DELETE | `/api/v1/workspaces/{wid}/assistants/{aid}/memory/graph/…` | Explore, search and edit an assistant's memory graph (see *Memory graph*) |
 | GET/POST | `/api/v1/workspaces/{wid}/automations` | List automations, or create an empty draft |
@@ -403,6 +406,44 @@ DELETE /api/v1/workspaces/{wid}/assistants/{aid}/memory/core/{entryId}
 - `section` is one of `persona`, `instructions`, `decisions` or `profile`.
 - `content` is at most 4000 characters.
 - Reading needs `read`; editing needs `write`.
+
+## Work in progress
+
+A short shared note per piece of work: where it stands, so another thread,
+another assistant or an external agent can resume it. It always holds the
+current state (not a log) and keeps its earlier versions. Not long-term memory:
+nothing in it goes through fact extraction.
+
+```http
+GET    /api/v1/workspaces/{wid}/work?status=open&threadId=&query=&limit=50
+GET    /api/v1/workspaces/{wid}/work/context?query=&threadId=&assistantId=&maxChars=6000
+GET    /api/v1/workspaces/{wid}/work/{id}
+POST   /api/v1/workspaces/{wid}/work                { "title": "…", "goal": "…", "progress": "…", "decisions": ["…"], "pending": ["…"], "nextStep": "…", "threadId": "…" }
+PATCH  /api/v1/workspaces/{wid}/work/{id}           { "pending": ["…"], "status": "done", "expectedRevision": 3 }
+POST   /api/v1/workspaces/{wid}/work/{id}/merge     { "otherId": "…" }
+DELETE /api/v1/workspaces/{wid}/work/{id}
+```
+
+- **Resume**: start with `work/context`. In one bounded answer it returns `work`
+  (the notes the query or thread is about), `otherWork` (titles of open work
+  that could also fit), `memory` (core memory and related facts of the
+  assistants) and `text`, the same ready for a prompt. `truncated` says that
+  something did not fit in `maxChars` (1000–30000). When several fit and none is
+  clear, `work` is empty and `otherWork` lists them: ask the user.
+- **Save**: Devic does not see the conversation of an external agent, so it has
+  to save at the end of each meaningful step. `POST` returns `{ work, created }`;
+  an open note with the same title is updated instead of duplicated. `PATCH`
+  changes only the fields sent, and `decisions` and `pending` replace the list.
+- `status` is `open`, `done` or `archived`. `expectedRevision` answers 409
+  `WORK_REVISION_CONFLICT` if someone changed it since you read it.
+- Limits: title 120, goal 400, progress 800, next step 400, and 12 entries of 300
+  characters per list. Credentials are replaced by `[redacted]`.
+- The assistants of a workspace save their own notes and receive the related
+  ones when they start. If they do not, Devic writes the note once the thread
+  has been quiet for some minutes (`updatedBy.kind: "auto"`), only from
+  messages every member can read. Notes untouched for weeks are archived.
+- Reading needs `read`; saving and merging need `write`; deleting needs
+  `editCoreMemory`.
 
 ## Memory graph
 
