@@ -399,6 +399,10 @@ integration, has their own read state.
   - Paging: `offset` and `limit` (at most 100).
   - Response: `{ items, total, offset, limit, filters }`.
 - `GET /{wid}/threads/{tid}/files` lists the files of one thread as `{ items }`.
+- `POST /{wid}/threads/{tid}/files` uploads one file, up to 20 MB, and returns it with its `id`, `name`, `size` and `downloadUrl`.
+  - Send multipart with the field `file`, or JSON: `{ name, mimeType, contentBase64 }`. An MCP client can only use JSON, and its calls stop at 10 MB (a file of about 7 MB).
+  - To show it in a message, send its id: `POST /{wid}/threads/{tid}/messages` with `{ text, attachmentIds: [id] }` (at most 20; `text` may be empty).
+  - Damaged base64 is rejected with `400 INVALID_FILE_CONTENT`. A repeated upload creates another file.
 - `GET /{wid}/threads/{tid}/files/{fileId}/download` streams the original as `application/octet-stream`. The name is in `Content-Disposition: attachment; filename*=UTF-8''…`.
 
 ## Configuration
