@@ -256,6 +256,26 @@ This covers every workspace you can see, or one workspace with `workspaceId`
 - `kind` is `direct` (private conversations) or `shared` (everything else).
 - Lists return 20 items by default. `limit` is at most 100, and a larger value returns `400 INVALID_LIMIT` instead of being lowered.
 
+## Create a thread
+
+```http
+POST  /api/v1/workspaces/{wid}/threads          { "title": "Q3 pricing" }
+PATCH /api/v1/workspaces/{wid}/threads/{tid}    { "title": "Q4 pricing", "revision": 3 }
+PATCH /api/v1/workspaces/{wid}/threads/{tid}    { "archived": true }
+```
+
+Creating returns the thread, empty: write its first message with
+`POST …/threads/{id}/messages`. It needs the `createThreads` permission, and
+every member may be notified. `title` is at most 200 characters (`400
+INVALID_TITLE`). Creation is not idempotent: after an unclear failure, list the
+threads before retrying.
+
+Renaming needs `write`; archiving a thread someone else created needs `manage`.
+`archived: false` restores it. With `revision`, a newer version answers `409
+WORKSPACE_REVISION_CONFLICT`.
+
+MCP tools: `workspaces_create_thread`, `workspaces_update_thread`.
+
 ## Read a thread
 
 ```http
