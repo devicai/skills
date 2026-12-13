@@ -399,6 +399,16 @@ integration, has their own read state.
   - Paging: `offset` and `limit` (at most 100).
   - Response: `{ items, total, offset, limit, filters }`.
 - `GET /{wid}/threads/{tid}/files` lists the files of one thread as `{ items }`.
+- `POST /{wid}/threads/{tid}/files` uploads one file, up to 20 MB, and returns it with its `id`, `name`, `size` and `downloadUrl`.
+  - Send multipart with the field `file`. A file of up to 64 KB can also go as JSON: `{ name, mimeType, contentBase64 }`.
+  - To show it in a message, send its id: `POST /{wid}/threads/{tid}/messages` with `{ text, attachmentIds: [id] }` (at most 20; `text` may be empty).
+  - Damaged base64 is rejected with `400 INVALID_FILE_CONTENT`. A repeated upload creates another file.
+- `POST /{wid}/threads/{tid}/files/upload-link` with `{ name, mimeType, size }` gives a one-time permit to upload a file without your credentials. Use it from an MCP client, where the content would otherwise go through the model.
+  - Response: `{ method, url, headers, expiresAt, command }`. Send the raw bytes with that method, address and headers, or run `command` (curl) with `PATH_TO_FILE` replaced by the quoted path.
+  - The answer is `{ success, data: { id, name, mimeType, size, downloadUrl } }`.
+  - It works once, for 10 minutes, for exactly `size` bytes (at most 20 MB). After an error ask for another one. At most 20 unused permits per person.
+  - The secret is in the `X-Upload-Token` header: whoever has it can upload that one file as you, and nothing else.
+  - Errors: `401 UPLOAD_PERMIT_INVALID` (unknown, used or expired), `400 FILE_SIZE_MISMATCH`, `415` when the bytes are not sent as `application/octet-stream`.
 - `GET /{wid}/threads/{tid}/files/{fileId}/download` streams the original as `application/octet-stream`. The name is in `Content-Disposition: attachment; filename*=UTF-8''…`.
 
 ## Configuration
