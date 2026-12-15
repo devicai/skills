@@ -48,6 +48,7 @@ devic ws dm open <userUID|email>                 # the conversation with that pe
 devic ws dm send <userUID|email> <text|->        # opens it if needed, then posts
 devic ws threads rename <wid> <tid> <title>
 devic ws threads archive|unarchive <wid> <tid>
+devic ws inbox [--limit 20] [--cursor <c>]      # unread messages that mention you or everyone; marks nothing read
 devic ws threads read <wid> <tid> [--through <seq>]
 devic ws threads unread <wid> <tid>
 
