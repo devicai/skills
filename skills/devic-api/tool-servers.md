@@ -14,6 +14,7 @@ The Tool Servers API allows you to manage external tool integrations that agents
 | PATCH | `/api/v1/tool-servers/:toolServerId` | Update tool server |
 | DELETE | `/api/v1/tool-servers/:toolServerId` | Delete tool server |
 | POST | `/api/v1/tool-servers/:toolServerId/clone` | Clone tool server |
+| POST | `/api/v1/tool-servers/:toolServerId/events/test` | Call an MCP event's source and check it against the events contract — see [MCP events](#mcp-events) |
 
 ### Tool Management
 
@@ -116,6 +117,7 @@ Assistant Specialization
 | `remoteConnection` | object | Remote MCP connection config (`customHeaders`, `oauthSessionId`, `authMode`, `userManagement`, `defaultAccessMode`, `upstreamOAuth`…) |
 | `mcpServerProperties` | object | Publication as an MCP: `{ mode: "public"\|"private", slug, status: "active"\|"inactive" }` |
 | `permissionPolicy` | object | Host-enforced tool approval policy — see below |
+| `mcpEvents` | array | MCP events the published MCP offers (REST servers only) — see [MCP events](#mcp-events) |
 | `imageUrl` | string | Icon URL |
 | `projectId` | string | Project the server belongs to (read-only through this API) |
 
@@ -360,6 +362,7 @@ POST /api/v1/tool-servers
 | `proxy` | boolean | No | Create an MCP Gateway that re-exposes the remote MCP at `url` |
 | `remoteConnection` | object | No | Remote MCP connection config (`customHeaders`, `oauthSessionId`, `authMode: "shared"\|"per-user"`, `userManagement`, `defaultAccessMode: "deny"\|"allow"`, `upstreamOAuth: { clientId, clientSecret, scopes }`) |
 | `mcpServerProperties` | object | No | `{ mode: "public"\|"private", slug, status: "active"\|"inactive" }`. A slug already in use returns 409 |
+| `mcpEvents` | array | No | [MCP events](#mcp-events) the published MCP offers. Not on proxies |
 | `toolDefinitions` | array | No | Array of tool definitions ([schema](#tool-definition-schema)). Creates a new definition and links it |
 | `toolServerDefinitionId` | string | No | Link an existing definition instead. Ignored when `toolDefinitions` is non-empty |
 | `authenticationConfig` | object | No | [Authentication configuration](#authentication-configuration) |
@@ -449,6 +452,7 @@ PATCH /api/v1/tool-servers/:toolServerId
 | `proxy` | boolean | Toggle MCP Gateway mode |
 | `remoteConnection` | object | Replace the remote MCP connection config |
 | `mcpServerProperties` | object | Replace `{ mode, slug, status }`. A new slug already in use returns 409 |
+| `mcpEvents` | array \| null | Replace the [MCP events](#mcp-events); `[]` or `null` removes them. Turning a server with events into a proxy returns 400 |
 | `permissionPolicy` | object | Replace the approval policy |
 
 Only these fields are applied. `identifier`, `mcpType` and `toolServerDefinitionId`
@@ -1071,3 +1075,47 @@ Body for `POST` / `PATCH`:
 `GET` lists the profiles sorted by name; `POST` / `PATCH` return the profile.
 `DELETE` returns `{ "removed": true, "detachedUsers": <n> }`; users that had it
 assigned keep only their own overrides.
+
+---
+
+## MCP events
+
+A published **REST** MCP can offer events (MCP extension `io.modelcontextprotocol/events`): clients subscribe, for example Claude Code with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`, and are told when something happens. The wrapper serves `events/list`, `events/poll` and `events/stream`; each event reads a **source**, a GET endpoint of the server's own API, called with the subscriber's credentials like a tool.
+
+```json
+{
+  "mcpEvents": [
+    {
+      "name": "order.created",
+      "title": "New order",
+      "description": "A customer placed an order. Read it with get_order.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "storeId": { "type": "string", "description": "Only this store" } },
+        "required": []
+      },
+      "payloadSchema": { "type": "object", "properties": { "orderId": { "type": "string" } } },
+      "source": { "endpoint": "/orders/events" }
+    }
+  ]
+}
+```
+
+Rules (400 `MCP_EVENTS_INVALID` with `index`, `field` and the reason):
+- At most 20 per server, with unique names matching `^[a-z][a-z0-9_.-]{0,63}$`.
+- `description` is required, up to 2000 characters; it is what the client's model reads.
+- `source.endpoint` is a path relative to the server `url`: it starts with `/`, with no host, `..`, encoded separators or `{{templates}}`.
+- Arguments (`inputSchema.properties`) are scalar (`string`, `number`, `integer`, `boolean`), because they travel as query parameters. `cursor`, `limit` and `maxAgeMs` are reserved.
+- Not available on proxies (`proxy: true`).
+
+**Source contract.** GET `<url><endpoint>?cursor=&limit=&maxAgeMs=&<arguments>` answers `{ events: [{ eventId, timestamp, data }], cursor, truncated, hasMore }`, either bare or inside `{ success, data }`.
+- Without `cursor`: no events, only the "from now on" cursor.
+- With `cursor`: the events after it, oldest first, plus the new cursor.
+- `eventId` is stable and unique; `timestamp` is ISO 8601; `data` is an object.
+- The cursor is opaque to Devic.
+
+**Test a source**: `POST /api/v1/tool-servers/:toolServerId/events/test`.
+- Body: `{ event, cursor?, arguments?, limit? }`. `event` may be unsaved; `limit` is 1–50, default 5.
+- Answers `{ success, problems: string[], page, requestUrl, query, executionTimeMs }`. `success` is false when the answer breaks the contract, and `problems` says how.
+- Call it first without `cursor`, then with the cursor it returned.
+
