@@ -635,6 +635,60 @@ devic tool-servers tools test <toolServerId> <toolName> --from-json <file>
 
 The JSON file should contain the parameters object: `{"city": "London"}`.
 
+### devic tool-servers events
+
+MCP events of a published **REST** tool server (not proxies). Clients subscribed through its MCP are told when something happens, for example Claude Code with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`.
+
+Each event reads a GET **source** on the server's URL, called with the subscriber's credentials like a tool.
+- It receives `cursor`, `limit`, `maxAgeMs` and the event's arguments as query parameters.
+- It answers `{ events: [{ eventId, timestamp, data }], cursor, truncated, hasMore }`.
+- **Without `cursor`** it must return no events, only the "from now on" cursor.
+
+```bash
+devic tool-servers events list <toolServerId>
+devic tool-servers events get <toolServerId> <name>
+devic tool-servers events add <toolServerId> --from-json event.json
+devic tool-servers events update <toolServerId> <name> --from-json '{"title":"New order"}'   # merge; a new name renames
+devic tool-servers events delete <toolServerId> <name>
+devic tool-servers events set <toolServerId> --from-json events.json                        # replace all; [] removes them
+```
+
+`event.json`:
+
+```json
+{
+  "name": "order.created",
+  "title": "New order",
+  "description": "A customer placed an order. Read it with get_order.",
+  "source": { "endpoint": "/orders/events" },
+  "inputSchema": { "type": "object", "properties": { "storeId": { "type": "string", "description": "Only this store" } } },
+  "payloadSchema": { "type": "object" }
+}
+```
+
+Rules, checked by the backend (400 `MCP_EVENTS_INVALID` with the field and the reason):
+- At most 20 events; names match `^[a-z][a-z0-9_.-]{0,63}$`.
+- `description` is required: it is what the client's model reads.
+- `source.endpoint` is a relative path, with no host or `..`.
+- Arguments are scalar (`string`, `number`, `integer`, `boolean`). `cursor`, `limit` and `maxAgeMs` are reserved.
+
+#### Test the source, then write the payload schema
+
+```bash
+# 1. "From now on": must answer 0 events and a cursor
+devic tool-servers events test <toolServerId> order.created
+# 2. Trigger something in the system, then read from that cursor
+devic tool-servers events test <toolServerId> order.created --cursor <cursor> --arg storeId=42
+# 3. A model writes the payload schema from those events; --apply saves it
+devic tool-servers events suggest-schema <toolServerId> order.created --cursor <cursor> --apply
+```
+
+- `test` reports `success` (whether the answer follows the contract), `problems`, the page, the request and its timing.
+- `test --from-json event.json` (no name) tries an unsaved event.
+- `--arg` values are typed as the event declares them.
+- `suggest-schema` says `basedOn: "events"` or `"description"`. It is `"description"` when the source returned nothing to learn from; in that case, trigger an event and run it again with the cursor.
+- The payload schema is the shape of each event's `data`. It is independent of the arguments, which are the subscriber's filters.
+
 ---
 
 ### devic integrations / devic triggers
