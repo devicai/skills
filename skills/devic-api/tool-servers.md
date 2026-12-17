@@ -14,6 +14,7 @@ The Tool Servers API allows you to manage external tool integrations that agents
 | PATCH | `/api/v1/tool-servers/:toolServerId` | Update tool server |
 | DELETE | `/api/v1/tool-servers/:toolServerId` | Delete tool server |
 | POST | `/api/v1/tool-servers/:toolServerId/clone` | Clone tool server |
+| POST | `/api/v1/tool-servers/:toolServerId/events/payload-schema` | Suggest an MCP event's payload schema with a model — see [MCP events](#mcp-events) |
 | POST | `/api/v1/tool-servers/:toolServerId/events/test` | Call an MCP event's source and check it against the events contract — see [MCP events](#mcp-events) |
 
 ### Tool Management
@@ -1118,4 +1119,10 @@ Rules (400 `MCP_EVENTS_INVALID` with `index`, `field` and the reason):
 - Body: `{ event, cursor?, arguments?, limit? }`. `event` may be unsaved; `limit` is 1–50, default 5.
 - Answers `{ success, problems: string[], page, requestUrl, query, executionTimeMs }`. `success` is false when the answer breaks the contract, and `problems` says how.
 - Call it first without `cursor`, then with the cursor it returned.
+
+**Suggest a payload schema**: `POST /api/v1/tool-servers/:toolServerId/events/payload-schema`.
+- Body: `{ event, cursor?, arguments? }`.
+- It calls the source from `cursor` and asks a model for the JSON Schema of the returned events' `data`.
+- Answers `{ payloadSchema, notes, basedOn: "events"|"description", sampleCount, sourceProblems }`. With no events after the cursor (or no cursor), the schema is inferred from the event's name and description (`basedOn: "description"`).
+- Nothing is saved: send the schema in `mcpEvents` to keep it.
 
