@@ -1106,7 +1106,7 @@ Rules (400 `MCP_EVENTS_INVALID` with `index`, `field` and the reason):
 - At most 20 per server, with unique names matching `^[a-z][a-z0-9_.-]{0,63}$`.
 - `description` is required, up to 2000 characters; it is what the client's model reads.
 - `source.endpoint` is a path relative to the server `url`: it starts with `/`, with no host, `..`, encoded separators or `{{templates}}`.
-- Arguments (`inputSchema.properties`) are scalar (`string`, `number`, `integer`, `boolean`), because they travel as query parameters. `cursor`, `limit` and `maxAgeMs` are reserved.
+- Arguments (`inputSchema.properties`) are scalars (`string`, `number`, `integer`, `boolean`) or lists of scalars (`{ "type": "array", "items": { "type": "string" } }`), because they travel as query parameters: a list reaches the source joined by commas (`ids=a,b`; values cannot contain commas, up to 100). The MCP checks each value against its type and `enum`. `cursor`, `limit` and `maxAgeMs` are reserved.
 - Not available on proxies (`proxy: true`).
 
 **Source contract.** GET `<url><endpoint>?cursor=&limit=&maxAgeMs=&<arguments>` answers `{ events: [{ eventId, timestamp, data }], cursor, truncated, hasMore }`, either bare or inside `{ success, data }`.
