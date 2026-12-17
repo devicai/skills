@@ -1117,7 +1117,11 @@ Rules (400 `MCP_EVENTS_INVALID` with `index`, `field` and the reason):
 
 **Test a source**: `POST /api/v1/tool-servers/:toolServerId/events/test`.
 - Body: `{ event, cursor?, arguments?, limit? }`. `event` may be unsaved; `limit` is 1–50, default 5.
-- Answers `{ success, problems: string[], page, requestUrl, query, executionTimeMs }`. `success` is false when the answer breaks the contract, and `problems` says how.
+- Answers `{ success, problems: string[], payloadProblems: string[], page, requestUrl, query, executionTimeMs }`.
+  - `problems`: where the answer breaks the contract.
+  - `payloadProblems`: where an event's `data` does not match the event's `payloadSchema`, e.g. `events[1].data.total must be number`.
+  - `success` is true only when both are empty.
+- At runtime, the MCP leaves out an occurrence without `eventId`, an ISO `timestamp` or an object `data`, and delivers the rest. It records that in the session's activity as `events:skipped` (`{ name, arguments, via: "poll"|"stream", skipped }`). `data` that does not match the schema is still delivered.
 - Call it first without `cursor`, then with the cursor it returned.
 
 **Suggest a payload schema**: `POST /api/v1/tool-servers/:toolServerId/events/payload-schema`.

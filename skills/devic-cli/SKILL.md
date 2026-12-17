@@ -683,7 +683,7 @@ devic tool-servers events test <toolServerId> order.created --cursor <cursor> --
 devic tool-servers events suggest-schema <toolServerId> order.created --cursor <cursor> --apply
 ```
 
-- `test` reports `success` (whether the answer follows the contract), `problems`, the page, the request and its timing.
+- `test` reports whether the answer follows the contract (`problems`) and whether each event's `data` matches the payload schema (`payloadProblems`), plus the page, the request and its timing. `success` is true only when both are clean.
 - `test --from-json event.json` (no name) tries an unsaved event.
 - `--arg` values are typed as the event declares them.
 - `suggest-schema` says `basedOn: "events"` or `"description"`. It is `"description"` when the source returned nothing to learn from; in that case, trigger an event and run it again with the cursor.
