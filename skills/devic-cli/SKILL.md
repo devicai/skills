@@ -670,7 +670,7 @@ Rules, checked by the backend (400 `MCP_EVENTS_INVALID` with the field and the r
 - At most 20 events; names match `^[a-z][a-z0-9_.-]{0,63}$`.
 - `description` is required: it is what the client's model reads.
 - `source.endpoint` is a relative path, with no host or `..`.
-- Arguments are scalar (`string`, `number`, `integer`, `boolean`). `cursor`, `limit` and `maxAgeMs` are reserved.
+- Arguments are scalars (`string`, `number`, `integer`, `boolean`) or lists of scalars (`{ "type": "array", "items": { "type": "string" } }`, sent to the source comma-joined; `--arg ids=a,b` passes one). `cursor`, `limit` and `maxAgeMs` are reserved.
 
 #### Test the source, then write the payload schema
 

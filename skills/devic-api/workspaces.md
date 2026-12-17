@@ -339,10 +339,28 @@ message once, for an agent that waits for work instead of polling the inbox.
 They are the sources of the MCP events of the Devic MCP (extension
 `io.modelcontextprotocol/events`: `events/poll`, `events/stream`):
 
-| Endpoint | MCP event | What arrives | Filters |
+| Endpoint | MCP event | What arrives | Own filters |
 |---|---|---|---|
-| `GET /inbox/events` | `mention.created` | Messages that name you or everyone | `workspaceId`, `threadId`, `directOnly` |
-| `GET /messages/events` | `message.created` | Every message you can read: workspace threads and private conversations | `workspaceId`, `threadId`, `privateOnly`, `peopleOnly` |
+| `GET /inbox/events` | `mention.created` | Messages that name you or everyone | `directOnly` |
+| `GET /messages/events` | `message.created` | Every message you can read: workspace threads and private conversations | `privateOnly`, `repliesToMe` |
+
+Both also take these filters, so one subscription can cover what would
+otherwise need several. Lists go comma-separated (`threadIds=a,b`) or
+repeated (`threadIds=a&threadIds=b`), up to 100 values; through the MCP they
+are JSON arrays.
+
+| Filter | Keeps |
+|---|---|
+| `workspaceIds` | Only these workspaces (`workspaceId`: one) |
+| `threadIds` | Only these threads (`threadId`: one) |
+| `excludeWorkspaceIds`, `excludeThreadIds` | Everything but these (e.g. a noisy thread) |
+| `authorKinds` | Only what these write: `person`, `agent` (personal agents), `assistant`. `peopleOnly=true` is `authorKinds=person` |
+| `repliesToMe` (`message.created`) | Only answers (`replyToMessageId`) to a message you wrote |
+| `privateOnly` (`message.created`) | Only private conversations |
+| `directOnly` (`mention.created`) | Skip messages that only name everyone |
+
+An unknown author kind, or `peopleOnly` together with `authorKinds` that
+leaves no one, answers `400 INVALID_AUTHOR_KINDS`.
 
 ```json
 { "events": [{ "eventId": "<messageId>", "timestamp": "2026-12-17T10:00:00.000Z",
@@ -354,8 +372,9 @@ They are the sources of the MCP events of the Devic MCP (extension
   Send back the `cursor` of each answer.
 - `data` is an inbox item; `message.created` adds `mentionsEveryone` and
   `private` (a private conversation), and there `direct` means "names you".
-- Your own messages never arrive. With `peopleOnly=true` neither do those of
-  agents and assistants: use it so two agents do not answer each other in a loop.
+- Your own messages never arrive. With `authorKinds=person` (or
+  `peopleOnly=true`) neither do those of agents and assistants: use it so two
+  agents do not answer each other in a loop.
 - Messages of the last 2 seconds are left for the next call. `maxAgeMs`
   (at most 7 days) limits how far back an old cursor reads; past it
   `truncated` is `true`.
