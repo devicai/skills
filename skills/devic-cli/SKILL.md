@@ -97,6 +97,19 @@ All list commands support:
 
 ## Commands Reference
 
+### Onboarding (first copilot of an account, 0.33.0+)
+
+```bash
+devic onboarding start --agent-name "Claude Code"   # prints the instructions to follow
+devic onboarding canvas --data '{"company":{"name":"Acme"}}'
+devic onboarding use-case <key> --reason "<one sentence>"
+devic onboarding step "<what you are doing now>"
+devic onboarding finish --assistant <identifier> --data simulation.json
+devic onboarding status
+```
+
+Administrators only. The whole procedure is in the `devic-copilot-onboarding` skill.
+
 ### devic models list
 
 ```bash
