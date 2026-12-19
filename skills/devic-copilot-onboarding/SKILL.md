@@ -29,7 +29,7 @@ in every command. The user must be an administrator of the account.
 devic onboarding start --agent-name "Claude Code"
 ```
 
-It prints the current use cases, steps and formats: **those instructions win
+It prints examples of use cases, the steps and formats: **those instructions win
 over this page** if they differ. `devic onboarding status` shows what is done;
 `devic onboarding instructions` prints them again.
 
@@ -41,12 +41,13 @@ stuck:
 1. README, `docs/`, help content, changelog.
 2. Routes and menus: they are the list of things a user can do.
 3. Forms: labels, validations and error messages. Long forms with domain
-   vocabulary are good candidates for `form_help`.
-4. Uploads: images point to `image_analysis`; contracts, invoices or reports,
-   to `document_analysis`.
+   vocabulary are good candidates for a copilot that explains and fills them in.
+4. Uploads: if users work with images, contracts, invoices or reports, the
+   copilot can read them (`--uploads images` or `--uploads documents`).
 5. Support texts, FAQs and empty states.
 
-Choose **one** use case, the one a user would notice on the first day. Publish
+Define **one** use case for this product, in its own words: the one a user would
+notice on the first day. The printed examples are only a reference. Publish
 the company and the choice early, so the user can correct you.
 
 ## 4. Write its knowledge
