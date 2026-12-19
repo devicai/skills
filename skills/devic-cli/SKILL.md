@@ -648,6 +648,24 @@ devic tool-servers tools test <toolServerId> <toolName> --from-json <file>
 
 The JSON file should contain the parameters object: `{"city": "London"}`.
 
+### Tenant tiers (CLI 0.33.0)
+
+Plans (usage limits) for the account's own customers. A change applies at once to every tenant on the plan.
+
+```bash
+devic tenant-tiers list
+devic tenant-tiers get <tierId>
+devic tenant-tiers create --from-json tier.json
+devic tenant-tiers update <tierId> --from-json changes.json
+devic tenant-tiers delete <tierId>
+```
+
+```json
+{"tierId":"pro","name":"Pro","isDefault":false,"rules":[{"scope":"tenant","metric":"cost","windowUnit":"month","windowEvery":1,"limit":20}]}
+```
+
+`scope`: `tenant` | `subtenant`. `metric`: `cost` (USD) | `tokens`. `windowUnit`: `hour` | `day` | `week` | `month`.
+
 ### devic tool-servers events
 
 MCP events of a published **REST** tool server (not proxies). Clients subscribed through its MCP are told when something happens, for example Claude Code with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1`.
