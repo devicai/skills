@@ -33,11 +33,22 @@ over this page** if they differ. `devic onboarding instructions` prints them aga
    create. Nothing is created or changed before the yes.
 3. **Configure it with the CLI.** Documents, skill, assistant, and a test with a
    question it can answer and one it cannot. Then `devic onboarding finish`.
-4. **Put it in the product, on a branch.** Skill `devic-ui`: the chat, one to
-   three screen tools that call functions the product already has, and a server
-   endpoint that opens a tenant session.
+4. **Put it in the product, on a branch.** Skill `devic-ui`: the chat and one to
+   three screen tools that call functions the product already has. Only the front
+   changes: no endpoint and no server.
 5. **Show it.** The product running, the address to open, the exact words to
-   write, what changed and what it does not do yet.
+   write, what changed and what is left before production.
+
+## The key
+
+For this demonstration the chat uses an API key in the browser: type **Devic UI
+(Frontend)**, mode **Open**, with the local address of the product as its only
+allowed domain. The user creates it and puts it in the front's local environment
+file, the one git ignores. Without that variable the chat is not shown.
+
+It is not for production: whoever opens the page could say they are another
+customer. Before that, their server opens a signed tenant session and
+`getTenantSession` replaces `apiKey` (`tenant-sessions.md` in `devic-ui`).
 
 ## Finding a good one
 
@@ -55,11 +66,10 @@ undone, a screen few people open, data the page does not have.
 
 ## What never happens
 
-- The API key in the browser, in the repository or in the conversation. The user
-  puts it in the server's environment file and you do not open that file.
+- The API key in the repository, in the conversation or in a build that other
+  people open. You do not open the file that holds it.
 - Source code, secrets or customer data sent to Devic. Only product documentation
   and texts you write.
-- The tenant taken from the request. It comes from the user's session on their server.
 - Saying that it works without having seen it work.
 - Merging, pushing or deploying without being asked.
 
