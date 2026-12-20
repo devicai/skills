@@ -1,7 +1,8 @@
 # The same chat without `@devicai/ui`
 
 For products the library does not fit: Vue, Angular, Svelte, pages made on the
-server, or React before 17. Build the chat with what the product already uses and
+server, React before 17, or a bundler that does not compile the library (webpack 4,
+Create React App 4) and cannot be adjusted without touching the rest. Build the chat with what the product already uses and
 talk to the API directly. Do not add or upgrade a framework only for this.
 
 The library is the model to copy. Its published code is readable:

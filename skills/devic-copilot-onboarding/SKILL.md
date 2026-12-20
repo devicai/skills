@@ -25,8 +25,9 @@ over this page** if they differ. `devic onboarding instructions` prints them aga
 
 ## The steps
 
-0. **See whether `@devicai/ui` fits**, before proposing: React 17 or later, and a
-   bundler that reads `exports`. If it does not, the chat is built with what the
+0. **See whether `@devicai/ui` fits**, before proposing: React 17 or later, and
+   compile it with the product's own tools in a temporary copy: the version of
+   React does not say it all. If it does not fit, the chat is built with what the
    product uses, against the API, replicating the library: `without-react.md` in
    the `devic-ui` skill. No framework is added or upgraded for this.
 1. **Find the use case in the code.** You can point at the screen and its file,
