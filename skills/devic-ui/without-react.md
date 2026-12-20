@@ -45,9 +45,9 @@ is `{ success, data }`.
    | `completed` | Stop, unless `queuedMessages` is more than 0 |
    | `limit_exceeded`, `error` | Stop and say it, with a way to try again |
 
-3. **Screen tools.** Answer **every** call in `pendingToolCalls`. If the field is
-   not there, take the calls of the last assistant message that have no answer,
-   except those in `pendingAsyncToolCalls`. `function.arguments` may be a JSON
+3. **Screen tools.** Answer **every** call in `pendingToolCalls`. Often the field is
+   not there: then they are the `tool_calls` of the last assistant message that
+   have no answer yet, except those in `pendingAsyncToolCalls`. `function.arguments` may be a JSON
    string.
 
    `POST …/chats/:chatUid/tool-response`
