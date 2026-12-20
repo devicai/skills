@@ -348,6 +348,7 @@ POST /api/v1/assistants
 | `pauseAndResumeEnabled` | boolean | No | Give the assistant the built-in `pause_and_resume` tool (off by default). See [Resume a Timed Assistant Pause Early](#resume-a-timed-assistant-pause-early) |
 | `requiredToolUse` | object | No | `{ enabled?: boolean, finishToolName?: string }`. When enabled, the assistant must end every execution by calling a finish tool (`tool_choice` forced to required). Without `finishToolName` the built-in `finish_execution` tool is injected and its `message` argument becomes the final answer |
 | `sandboxPreprovision` | object | No | `{ enabled?: boolean, timeoutMinutes?: number (default 5), ports?: number[], runtime?: "node24" \| "node22" \| "python3.13" }`. Starts the terminal sandbox in the background when a conversation starts or resumes. Needs the Terminal Sandbox tool group or an Environment with a sandbox |
+| `tenantIntegrations` | object | No | Apps each end user connects with their own account from the chat: `{ enabled: boolean, connectionScope?: "subtenant" \| "tenant", identityMode?: "open" \| "signed", apps: [{ slug: string, tools?: string[], authConfigId?: string, triggers?: string[] }] }`. Slugs come from [integrations](integrations.md). `tools` absent offers the whole app; an empty list offers nothing. Replaces what was saved; unknown fields are a 400 |
 
 The API does not validate request bodies against these types or ranges: a
 value of the wrong type or out of range is stored as sent, so stay within what

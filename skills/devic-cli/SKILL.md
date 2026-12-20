@@ -97,6 +97,24 @@ All list commands support:
 
 ## Commands Reference
 
+### Onboarding (first copilot of an account, 0.33.0+)
+
+```bash
+devic onboarding start --agent-name "Claude Code"   # prints the instructions to follow
+devic onboarding finish --assistant <identifier> --use-case "<short title>"
+devic onboarding status
+```
+
+Apps that each end user connects from the chat go in the assistant, as
+`tenantIntegrations` (slugs from `devic integrations list --search "<app>"`):
+
+```bash
+echo '{"tenantIntegrations":{"enabled":true,"apps":[{"slug":"gmail"}]}}' > apps.json
+devic assistants update <identifier> --from-json apps.json
+```
+
+Administrators only. The whole procedure is in the `devic-copilot-onboarding` skill.
+
 ### devic models list
 
 ```bash
@@ -631,9 +649,29 @@ Test a tool call with parameters.
 
 ```bash
 devic tool-servers tools test <toolServerId> <toolName> --from-json <file>
+# With the values of {{field}} (a credential per user, for instance), apart:
+devic tool-servers tools test <toolServerId> <toolName> --from-json <file> --metadata-from-json <file>
 ```
 
 The JSON file should contain the parameters object: `{"city": "London"}`.
+
+### Tenant tiers (CLI 0.33.0)
+
+Plans (usage limits) for the account's own customers. A change applies at once to every tenant on the plan.
+
+```bash
+devic tenant-tiers list
+devic tenant-tiers get <tierId>
+devic tenant-tiers create --from-json tier.json
+devic tenant-tiers update <tierId> --from-json changes.json
+devic tenant-tiers delete <tierId>
+```
+
+```json
+{"tierId":"pro","name":"Pro","isDefault":false,"rules":[{"scope":"tenant","metric":"cost","windowUnit":"month","windowEvery":1,"limit":20}]}
+```
+
+`scope`: `tenant` | `subtenant`. `metric`: `cost` (USD) | `tokens`. `windowUnit`: `hour` | `day` | `week` | `month`.
 
 ### devic tool-servers events
 
