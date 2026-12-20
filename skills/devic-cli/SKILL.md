@@ -649,6 +649,8 @@ Test a tool call with parameters.
 
 ```bash
 devic tool-servers tools test <toolServerId> <toolName> --from-json <file>
+# With the values of {{field}} (a credential per user, for instance), apart:
+devic tool-servers tools test <toolServerId> <toolName> --from-json <file> --metadata-from-json <file>
 ```
 
 The JSON file should contain the parameters object: `{"city": "London"}`.
