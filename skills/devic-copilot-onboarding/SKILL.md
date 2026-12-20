@@ -1,93 +1,67 @@
 ---
 name: devic-copilot-onboarding
-description: "Build a company's first Devic copilot from the repository of its product: understand the product, choose what would help its users most, write the documents, create and test the assistant with the Devic CLI (devic onboarding) while the user watches the progress in Devic, and then propose how to embed it with @devicai/ui. Use when the user pastes the onboarding prompt from Devic, or asks you to add an AI assistant or copilot to their product with Devic."
+description: "Add a first Devic copilot to the product in the user's repository: find a real use case in the code, propose how to implement it, configure the assistant with the Devic CLI, integrate it with @devicai/ui on a branch and show it working in the product. Use when the user pastes the onboarding prompt from Devic, or asks you to add an AI assistant or copilot to their product with Devic."
 ---
 
-# First Devic copilot, from the user's repository
+# First Devic copilot, inside the user's product
 
-You leave a working assistant **for the users of the product in this
-repository**, and then a plan to place it in that product. The user follows
-each step at `https://app.devic.ai/onboarding`.
+The result is a copilot that the user tries **in their own product**, running on
+their machine, doing something real on one of its screens. Everything happens in
+your conversation with them; they do not need to follow it in Devic.
 
-What goes to Devic: documentation and texts you write. What stays here: source
-code, secrets, environment files and customer data.
-
-## 1. CLI and login
+## Start
 
 ```bash
 devic --version || npm install -g @devicai/cli     # needs 0.33.0 or later
-devic auth status
-devic auth login                                    # opens the browser
+devic auth login                                    # opens the browser; skip it if `devic auth status` is fine
+devic onboarding start --agent-name "Claude Code"   # your own name
 ```
 
 If the prompt names an environment (`DEVIC_BASE_URL`, `--frontend-url`), use it
 in every command. The user must be an administrator of the account.
 
-## 2. Start, and follow what it prints
+`start` prints the whole procedure, with the formats: **those instructions win
+over this page** if they differ. `devic onboarding instructions` prints them again.
 
-```bash
-devic onboarding start --agent-name "Claude Code"
-```
+## The five steps
 
-It prints examples of use cases, the steps and formats: **those instructions win
-over this page** if they differ. `devic onboarding status` shows what is done;
-`devic onboarding instructions` prints them again.
+1. **Find the use case in the code.** You can point at the screen and its file,
+   at the function that already does the action, and at where the answers come
+   from. Without those three it is not a real one.
+2. **Propose it and wait for a yes.** Use case, where it is, what changes in the
+   product file by file, what is created in Devic, and the API key they have to
+   create. Nothing is created or changed before the yes.
+3. **Configure it with the CLI.** Documents, skill, assistant, and a test with a
+   question it can answer and one it cannot. Then `devic onboarding finish`.
+4. **Put it in the product, on a branch.** Skill `devic-ui`: the chat, one to
+   three screen tools that call functions the product already has, and a server
+   endpoint that opens a tenant session.
+5. **Show it.** The product running, the address to open, the exact words to
+   write, what changed and what it does not do yet.
 
-## 3. Understand the product before choosing
+## Finding a good one
 
-Read, in this order, until you can say who uses the product and where they get
-stuck:
+| In the code | What the copilot can do |
+|---|---|
+| A long form with domain vocabulary and many validations | Explain the fields, fill them in from what the user says, say what is missing before sending |
+| A list with filters nobody combines | Find the records from a sentence and leave the filter applied |
+| A record that goes through states, with rules | Say why it is blocked and move it to the next state |
+| An import or an upload that fails often | Read the file or the image and say what to correct |
+| Settings spread over several screens | Take the user to the right one and propose the values |
 
-1. README, `docs/`, help content, changelog.
-2. Routes and menus: they are the list of things a user can do.
-3. Forms: labels, validations and error messages. Long forms with domain
-   vocabulary are good candidates for a copilot that explains and fills them in.
-4. Uploads: if users work with images, contracts, invoices or reports, the
-   copilot can read them (`--uploads images` or `--uploads documents`).
-5. Support texts, FAQs and empty states.
+Good signs: error messages that need an explanation, tooltips, support texts,
+comments such as "users get this wrong". Bad signs: an action that cannot be
+undone, a screen few people open, data the page does not have.
 
-Define **one** use case for this product, in its own words: the one a user would
-notice on the first day. The printed examples are only a reference. Publish
-the company and the choice early, so the user can correct you.
+## What never happens
 
-## 4. Write its knowledge
-
-- 2 to 5 documents, each about one subject, with a name a user would recognise.
-- Write what the user of the product sees: names of screens, buttons and
-  fields exactly as they appear. No internals, endpoints or code.
-- Do not invent. If the repository does not say it, leave it out.
-
-```bash
-devic documents create --name "Creating an invoice" --from-file invoice.md
-```
-
-## 5. Create it and test it
-
-```bash
-devic assistants create --from-json assistant.json
-devic documents attach <documentId> --target-type assistant --target-id <assistant _id>
-devic assistants chat <identifier> -m "A real question of a user"
-```
-
-Test a question whose answer is in the documents and one that is not: it must
-say it does not know. Correct with `devic assistants update`, never by creating
-another assistant. Then `devic onboarding finish`.
+- The API key in the browser, in the repository or in the conversation. The user
+  puts it in the server's environment file and you do not open that file.
+- Source code, secrets or customer data sent to Devic. Only product documentation
+  and texts you write.
+- The tenant taken from the request. It comes from the user's session on their server.
+- Saying that it works without having seen it work.
+- Merging, pushing or deploying without being asked.
 
 The account's free credit pays for the model and includes only Claude Haiku 5.5
 and Claude Sonnet 5.5.
-
-## 6. Propose where it goes in the product
-
-Show the plan and **wait for a yes before changing code**:
-
-- The screen it appears on and why, and whether it is a drawer or inline.
-- `ChatDrawer` from `@devicai/ui` (skill `devic-ui`), with the product's colour
-  and language, and two or three suggested questions.
-- What it can read from the screen: a client-side tool (`modelInterfaceTools`)
-  that returns the visible fields, without personal data that is not needed.
-- **Credentials**: the browser never gets an API key. The product's backend
-  keeps it and gives each signed-in user a tenant session (skill `devic-api`,
-  tenant sessions). The user creates the key in Devic and stores it themselves.
-
-After the yes, make the change on a branch, run the product and check one
-question end to end.

@@ -101,10 +101,7 @@ All list commands support:
 
 ```bash
 devic onboarding start --agent-name "Claude Code"   # prints the instructions to follow
-devic onboarding canvas --data '{"company":{"name":"Acme"}}'
-devic onboarding use-case "<short title>" --reason "<one sentence>" [--uploads images|documents]
-devic onboarding step "<what you are doing now>"
-devic onboarding finish --assistant <identifier> --data simulation.json
+devic onboarding finish --assistant <identifier> --use-case "<short title>"
 devic onboarding status
 ```
 
