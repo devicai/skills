@@ -105,6 +105,14 @@ devic onboarding finish --assistant <identifier> --use-case "<short title>"
 devic onboarding status
 ```
 
+Apps that each end user connects from the chat go in the assistant, as
+`tenantIntegrations` (slugs from `devic integrations list --search "<app>"`):
+
+```bash
+echo '{"tenantIntegrations":{"enabled":true,"apps":[{"slug":"gmail"}]}}' > apps.json
+devic assistants update <identifier> --from-json apps.json
+```
+
 Administrators only. The whole procedure is in the `devic-copilot-onboarding` skill.
 
 ### devic models list

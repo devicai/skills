@@ -30,6 +30,10 @@ is `{ success, data }`.
      "tools": [{ "type": "function", "function": { "name": "…", "description": "…", "parameters": {} } }] }
    ```
 
+   `metadata` is optional: what the tool servers of the assistant read as
+   `{{field}}`, for instance the credential of the signed-in user. It is saved
+   with the conversation.
+
    Leave `chatUid` out of the first message and keep the one that comes back.
    Send `tools` with every message: they are the ones of the current screen.
 

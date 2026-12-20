@@ -33,6 +33,9 @@ over this page** if they differ. `devic onboarding instructions` prints them aga
 1. **Find the use case in the code.** You can point at the screen and its file,
    at the function that already does the action, and at where the answers come
    from. Without those three it is not a real one.
+   Look also at whether the API of the product (a tool server that uses the
+   credential of the signed-in user, sent as metadata) or up to 3 connected apps
+   (`tenantIntegrations`) would help. Propose them as optional, or say why not.
 2. **Propose it and wait for a yes.** Use case, where it is, what changes in the
    product file by file, what is created in Devic, and the API key they have to
    create. Nothing is created or changed before the yes.
@@ -73,6 +76,9 @@ undone, a screen few people open, data the page does not have.
 
 - The API key in the repository, in the conversation or in a build that other
   people open. You do not open the file that holds it.
+- A credential written in a tool server. It says `{{userToken}}`, and the chat
+  sends the one of each user. In the demonstration, only development users: the
+  metadata is saved with the conversation.
 - Source code, secrets or customer data sent to Devic. Only product documentation
   and texts you write.
 - Saying that it works without having seen it work.
