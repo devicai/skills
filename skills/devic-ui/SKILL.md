@@ -10,7 +10,8 @@ This guide explains how to integrate the `@devicai/ui` library into your React a
 ## Prerequisites
 
 - Node.js 20+
-- React 17+ application
+- React 17+ application. Vue, Angular, server pages or an older React: build the
+  same chat against the API, see [without-react.md](without-react.md)
 - Devic API key (obtain from Devic dashboard) — or, for a page real users reach,
   a backend endpoint that mints tenant sessions (see
   [tenant-sessions.md](tenant-sessions.md))

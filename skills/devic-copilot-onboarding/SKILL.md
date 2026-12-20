@@ -23,8 +23,12 @@ in every command. The user must be an administrator of the account.
 `start` prints the whole procedure, with the formats: **those instructions win
 over this page** if they differ. `devic onboarding instructions` prints them again.
 
-## The five steps
+## The steps
 
+0. **See whether `@devicai/ui` fits**, before proposing: React 17 or later, and a
+   bundler that reads `exports`. If it does not, the chat is built with what the
+   product uses, against the API, replicating the library: `without-react.md` in
+   the `devic-ui` skill. No framework is added or upgraded for this.
 1. **Find the use case in the code.** You can point at the screen and its file,
    at the function that already does the action, and at where the answers come
    from. Without those three it is not a real one.
@@ -33,7 +37,7 @@ over this page** if they differ. `devic onboarding instructions` prints them aga
    create. Nothing is created or changed before the yes.
 3. **Configure it with the CLI.** Documents, skill, assistant, and a test with a
    question it can answer and one it cannot. Then `devic onboarding finish`.
-4. **Put it in the product, on a branch.** Skill `devic-ui`: the chat and one to
+4. **Put it in the product, on a branch.** The chat (skill `devic-ui`) and one to
    three screen tools that call functions the product already has. Only the front
    changes: no endpoint and no server.
 5. **Show it.** The product running, the address to open, the exact words to
