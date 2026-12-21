@@ -478,6 +478,24 @@ devic agents costs summary <agentId>
 
 ---
 
+### devic tenant-tiers
+
+The plans (usage limits) you give your own customers (tenants). Needs a full API key. CLI 0.33.0+; `--remove-rule` from the next release.
+
+```bash
+devic tenant-tiers list
+devic tenant-tiers get <tierId>
+devic tenant-tiers create --from-json <file|->
+devic tenant-tiers update <tierId> [--from-json <file|->] [--remove-rule <scope:metric:windowUnit[:windowEvery]>]...
+devic tenant-tiers delete <tierId>
+```
+
+`create` body: `{"tierId":"pro","name":"Pro","rules":[{"scope":"tenant","metric":"cost","windowUnit":"month","windowEvery":1,"limit":20}]}`. `scope` is `tenant` or `subtenant` (per end user); `metric` `cost` (USD) or `tokens`; `windowUnit` `hour`/`day`/`week`/`month`.
+
+`update` applies at once to every tenant on the plan and keeps the usage already counted. `"rules"` in `--from-json` replaces the whole list. `--remove-rule` (repeatable) drops only the matching rules: `devic tenant-tiers update pro --remove-rule subtenant:cost:day` removes the daily per-user cap. Without the count it matches any `windowEvery`; a rule not on the plan fails without writing anything. To move a tenant to another plan use the API (`POST /api/v1/tenant-admin/:tenantId/tier`).
+
+---
+
 ### devic tool-servers
 
 Manage tool servers, their definitions, and individual tools.

@@ -54,6 +54,7 @@ The Tenants API is split into three URL subtrees so you can grant fine-grained a
 |---------|----------------|--------------|
 | `/api/v1/tenants/*` | **Tenants** | Tenant/subtenant management + cost (read/write). Full keys. |
 | `/api/v1/tenant-usage/*` | **Tenant usage** | Read-only limits/consumption/history. Part of the **devic-ui** key preset. |
+| `/api/v1/tenant-tiers/*` | **Tenant tiers** | Create, update and delete the account's tiers (plans). **Full keys only**; tenant session tokens are refused. |
 | `/api/v1/tenant-admin/*` | **Tenant admin** | Reset counters, change tier & add externally-measured usage (e.g. checkout/upgrade webhooks). **Full keys only** — deliberately excluded from the devic-ui preset, so restricted keys are `403`'d at the gateway. |
 
 All endpoints authenticate with the standard `Authorization: Bearer devic-...` header and are scoped to the calling account (`clientUID`); you only ever see your own tenants.
@@ -374,6 +375,49 @@ curl -X POST "https://api.devic.ai/api/v1/tenant-admin/acme-corp/tier" \
   -H "Content-Type: application/json" \
   -d '{ "tierId": "pro", "reason": "checkout.session.completed", "resetUsage": true }'
 ```
+
+---
+
+# 4. Tier (plan) management — `/api/v1/tenant-tiers`
+
+Create and edit the plans you assign with `tenant-admin/:tenantId/tier`. **Full keys only**: tenant session tokens get `403`. Requires a backend that has this release; older ones only offer the read-only `GET /api/v1/tenant-usage/tiers`.
+
+```
+GET    /api/v1/tenant-tiers             # list
+GET    /api/v1/tenant-tiers/:tierId     # one plan (404 if missing)
+POST   /api/v1/tenant-tiers             # create (409 if tierId exists)
+PATCH  /api/v1/tenant-tiers/:tierId     # change fields (404 if missing)
+DELETE /api/v1/tenant-tiers/:tierId     # delete (404 if missing)
+```
+
+### Body (POST / PATCH)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `tierId` | string | POST only, required. Short id: letters, digits, `-`, `_` (max 64), e.g. `pro` |
+| `name` | string | Required on POST |
+| `description` | string | Free text |
+| `rules` | array | Limit rules (shape in [List Tiers](#list-tiers-plans)). On PATCH it **replaces the whole list** |
+| `excludedAssistants` / `excludedAgents` | string[] | Exempt entities |
+| `isDefault` | boolean | Plan for tenants with no assignment; setting it clears it from the others |
+| `metadata` | object | Free-form, e.g. your billing `priceId` |
+
+Each rule is validated: `scope` `tenant`/`subtenant`, `metric` `tokens`/`cost` (USD), `windowUnit` `hour`/`day`/`week`/`month`, `windowEvery` a whole number from 1 (default 1), `limit` a number from 0. `enabled` defaults to `true`. A wrong rule is a `400` naming it (`rules[1].metric ...`).
+
+**Changes apply at once** to every tenant/subtenant on the plan (tiers are referenced live). **Usage already counted is kept**: counters are keyed by tenant/subtenant and window, not by plan, so raising or lowering a limit, or removing a rule, never resets them. Only `tenant-admin/:tenantId/tier` with `resetUsage: true` resets. Note that a window with no active rule is not counted: a rule added later starts from what is consumed from then on.
+
+Deleting a plan sends its tenants to the default plan, if there is one.
+
+Example — remove the daily per-user cap from a plan and keep the rest:
+
+```bash
+curl -s "https://api.devic.ai/api/v1/tenant-tiers/pro" -H "Authorization: Bearer $DEVIC_API_KEY" \
+  | jq '{rules: [.data.rules[] | select(.scope != "subtenant" or .windowUnit != "day")]}' \
+  | curl -X PATCH "https://api.devic.ai/api/v1/tenant-tiers/pro" \
+      -H "Authorization: Bearer $DEVIC_API_KEY" -H "Content-Type: application/json" -d @-
+```
+
+With the CLI: `devic tenant-tiers update pro --remove-rule subtenant:cost:day`.
 
 ---
 
