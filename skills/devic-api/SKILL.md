@@ -262,9 +262,10 @@ Manage the tenants and subtenants of your account for multi-tenant products, rea
 - Read per-tenant cost time series and live chat/thread stats
 - Read usage limits, current consumption and durable history (read-only, devic-ui preset)
 - Reset counters and change tier from billing/checkout webhooks (full keys only)
+- Create, edit and delete the tiers (plans) themselves; edits apply at once and keep the usage counted (full keys only)
 - Usage limits block execution with HTTP `429 TENANT_LIMIT_EXCEEDED`
 
-**Base paths:** `/api/v1/tenants` · `/api/v1/tenant-usage` · `/api/v1/tenant-admin`
+**Base paths:** `/api/v1/tenants` · `/api/v1/tenant-usage` · `/api/v1/tenant-admin` · `/api/v1/tenant-tiers`
 
 For detailed documentation, see [tenants.md](tenants.md).
 
