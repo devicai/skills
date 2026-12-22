@@ -1,6 +1,6 @@
 ---
 name: devic-cli
-description: "@devicai/cli reference — the Devic AI Platform CLI. Use when executing Devic API operations from the command line, scripting automations, building agent workflows that interact with assistants, agents, tool servers, code snippets, documents and feedback, working in Workspaces (threads across workspaces, unread, sending messages and waiting for assistant replies, answering their questions, downloading thread files, members, rules, core memory, skills and automations — acting as a person of the account with --as / DEVIC_USER), scheduling agents to run themselves (cron, time of day, every N days), managing environments and provisioning or testing sandboxes and snapshots, or creating, browsing and installing Devic skills (including into local coding agents: claude-code, codex, cursor, opencode, cline)."
+description: "@devicai/cli reference — the Devic AI Platform CLI. Use when executing Devic API operations from the command line, scripting automations, building agent workflows that interact with assistants, agents, agent evaluation experiments, tool servers, code snippets, documents and feedback, working in Workspaces (threads across workspaces, unread, sending messages and waiting for assistant replies, answering their questions, downloading thread files, members, rules, core memory, skills and automations — acting as a person of the account with --as / DEVIC_USER), scheduling agents to run themselves (cron, time of day, every N days), managing environments and provisioning or testing sandboxes and snapshots, or creating, browsing and installing Devic skills (including into local coding agents: claude-code, codex, cursor, opencode, cline)."
 ---
 
 # @devicai/cli
@@ -94,6 +94,10 @@ All list commands support:
 | `--limit <n>` | 10 | Max items (max 100) |
 
 ---
+
+## Native agent experiments
+
+Use the `devic-evals` skill for comparisons and evidence review. Start with `devic evals status`, `devic evals agents` and `devic evals context AGENT_ID`. Prepare a draft with `devic evals plan --from-json plan.json`. Review the cases and supervisor before authorizing a paid launch. Run `devic evals --help` for experiment, dataset, trace and results commands.
 
 ## Commands Reference
 

@@ -169,6 +169,10 @@ model-compatible levels from `GET /api/v1/models`, read
 [conversation-options.md](conversation-options.md). Keep conversation naming
 separate from the assistant's own `name`.
 
+## Native agent evaluations
+
+Use the `devic-evals` skill for planning and evidence review. Under `/api/v1/evals`, check `GET status` for `enabled` and `channelEnabled`. Account admins can read `GET channel/agents` and `GET channel/agents/{id}`, then submit `POST channel/plans` with the CLI draft schema. A separately authorized `POST channel/plans/{planId}/launch` takes the supervisor pair `{provider, model}` from the same user. Read `GET channel/experiments`, `GET experiments/{id}`, `GET channel/traces/{id}` and `GET datasets/{datasetId}`. Use Devic credentials and the v1 response envelope.
+
 ## API Sections
 
 The Devic API is organized into three main sections:
