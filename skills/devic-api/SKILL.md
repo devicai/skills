@@ -171,7 +171,7 @@ separate from the assistant's own `name`.
 
 ## Native agent evaluations
 
-Use the `devic-evals` skill for planning and evidence review. Under `/api/v1/evals`, check `GET status` for `enabled` and `channelEnabled`. Account admins can read `GET channel/agents` and `GET channel/agents/{id}`, then submit `POST channel/plans` with the CLI draft schema. A separately authorized `POST channel/plans/{planId}/launch` takes the supervisor pair `{provider, model}` from the same user. Read `GET channel/experiments`, `GET experiments/{id}`, `GET channel/traces/{id}` and `GET datasets/{datasetId}`. Use Devic credentials and the v1 response envelope.
+Use the `devic-evals` skill for planning and evidence review. Under `/api/v1/evals`, check `GET status` for `enabled` and `channelEnabled`. Account admins can read `GET channel/agents` and `GET channel/agents/{id}`, then submit `POST channel/plans` with the CLI draft schema. Plans are private by default. Add `?shared=true` to share a new draft with administrators in the same account. List `GET channel/plans?target=AGENT_ID`, then `GET channel/plans/{planId}`. Edit with `PUT channel/plans/{planId}` and `{revision, design, supervisor?}`. Discard with `DELETE channel/plans/{planId}?revision=N`. A separately authorized `POST channel/plans/{planId}/launch` takes `{provider, model, revision}`. Re-read on conflict and obtain fresh approval. Read `GET channel/experiments`, `GET experiments/{id}`, `GET channel/traces/{id}` and `GET datasets/{datasetId}`. Use Devic credentials and the v1 response envelope.
 
 ## API Sections
 
