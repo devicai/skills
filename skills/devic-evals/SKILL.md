@@ -40,20 +40,25 @@ Write a JSON object and pass it to `devic evals plan --from-json plan.json` or p
 
 ## Approval and execution
 
-In the **Devic Copilot panel**, use the bound `evaluation_context` then `propose_evaluation` tools instead of CLI planning. The panel binds the target. Leave launch to the user's **Start runs** action. Do not edit the live agent or call its business tools.
+In the **Devic Copilot panel**, use the bound `evaluation_context` then `propose_evaluation` tools instead of CLI planning. The panel binds the target. Confirm persistence only if `saved` is true. Use `evaluation_draft` to check the plan and selected supervisor after a reload. The local copy stays until discard or successful launch. Revalidate expired plans and obtain fresh approval. After a new message explicitly authorizes the reviewed billable launch, call `launch_evaluation` with the current `planId` and selected supervisor `provider` and `model`. The console recognizes direct user instructions such as “Launch it” or “Lánzalo”. Use the returned `experimentId` for CLI reads in the same account. The card also supports manual launch. Do not edit the live agent or call its business tools.
 
 In the **CLI**, launch only a reviewed and authorized plan using the same account and user identity that created it. This starts billable executor and supervisor inference. Use the approved supervisor pair, independently of the candidate.
 
 ```bash
 devic evals launch PLAN_ID --provider PROVIDER --model MODEL --confirm
 devic evals list --limit 20 --offset 0
+devic evals kpis EXPERIMENT_ID
+devic evals watch EXPERIMENT_ID --interval 10 --timeout 60
 devic evals runs EXPERIMENT_ID
+devic evals run EXPERIMENT_ID RUN_ID
 devic evals get EXPERIMENT_ID
 devic evals traces EXPERIMENT_ID
 devic evals results EXPERIMENT_ID
 ```
 
 Use the launch response's `id`. If the response is lost, check the list first. A retry with the same plan ID and supervisor reuses the experiment. Never create a replacement to resolve an uncertain launch. For an authorized cancellation use `devic evals cancel EXPERIMENT_ID --confirm`. Core runs the supervisor automatically. No manual lease is needed.
+
+Check command availability with `devic evals --help`. For older clients inspect `get`, `results`, `runs` and `traces`. A timeout (exit 3) stops watching only. Reuse the same ID. Report completed versus total runs, current pass, fail, review and ungraded counts. Pass rate uses the latest completed grades including reviews. Mean duration, message gaps and executor tokens cover completed runs. Check `goalReport` separately. Report partial coverage and unknown values explicitly.
 
 ## Interpret results
 
