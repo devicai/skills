@@ -97,7 +97,7 @@ All list commands support:
 
 ## Native agent experiments
 
-Use the `devic-evals` skill for comparisons and evidence review. Start with `devic evals status`, `devic evals agents` and `devic evals context AGENT_ID`. Prepare a draft with `devic evals plan --from-json plan.json`. Review the cases and supervisor before authorizing a paid launch. Monitor with `devic evals kpis EXPERIMENT_ID` or `devic evals watch EXPERIMENT_ID --timeout 60`. Select a run with `devic evals runs EXPERIMENT_ID` and inspect it with `devic evals run EXPERIMENT_ID RUN_ID`. Check `devic evals --help` for available commands.
+Use the `devic-evals` skill for comparisons and evidence review. Start with `devic evals status`, `devic evals agents` and `devic evals context AGENT_ID`. Use `devic evals drafts --agent AGENT_ID` and `devic evals draft PLAN_ID` to recover a draft from any page. Create one with `devic evals plan --from-json plan.json`. Use `--shared` to make it accessible to other account administrators including the console. Edit the full design with `devic evals revise PLAN_ID --revision N --from-json design.json`. Read back and verify the revision before confirming a save. Pass that revision on launch. Discard only on request with `devic evals discard PLAN_ID --revision N --confirm`. Review the cases and supervisor before authorizing a paid launch. Monitor with `devic evals kpis EXPERIMENT_ID` or `devic evals watch EXPERIMENT_ID --timeout 60`. Select a run with `devic evals runs EXPERIMENT_ID` and inspect it with `devic evals run EXPERIMENT_ID RUN_ID`. Check `devic evals --help` for available commands.
 
 ## Commands Reference
 

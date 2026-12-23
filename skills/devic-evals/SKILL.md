@@ -36,16 +36,33 @@ Write a JSON object and pass it to `devic evals plan --from-json plan.json` or p
 
 - Use 1–15 cases and 1–5 repetitions. Each case takes `title`, `expected` and exactly one of `threadId` or `input`. A reference uses the first text input from a completed or failed top-level thread belonging to the agent. For a variation supply synthetic text in `input`. Split oversized datasets into smaller plans.
 - For `performance`, omit both comparison fields. For `model`, add only `candidate` with an exact `provider` and `model` from `options`, different from the baseline. For `prompt`, add only `promptAppend`, the additional instruction to test. Change one variable per experiment.
-- Report the expected behavior and provenance per case, number of runs, baseline and candidate, chosen supervisor and cost implications. Compare the returned `runs` with cases × repetitions × variants. The recommended supervisor is a configured pair, with no connectivity guarantee. Drafts expire after 24 hours. Revise by drafting again.
+- Report the expected behavior and provenance per case, number of runs, baseline and candidate, chosen supervisor and cost implications. Compare the returned `runs` with cases × repetitions × variants. The recommended supervisor is a configured pair, with no connectivity guarantee. New server drafts remain until launch or discard. Check `expiresAt` on legacy drafts.
 
 ## Approval and execution
 
-In the **Devic Copilot panel**, use the bound `evaluation_context` then `propose_evaluation` tools instead of CLI planning. The panel binds the target. Confirm persistence only if `saved` is true. Use `evaluation_draft` to check the plan and selected supervisor after a reload. The local copy stays until discard or successful launch. Revalidate expired plans and obtain fresh approval. After a new message explicitly authorizes the reviewed billable launch, call `launch_evaluation` with the current `planId` and selected supervisor `provider` and `model`. The console recognizes direct user instructions such as “Launch it” or “Lánzalo”. Use the returned `experimentId` for CLI reads in the same account. The card also supports manual launch. Do not edit the live agent or call its business tools.
+Recover drafts from any page using `devic evals drafts --agent AGENT_ID` and
+`devic evals draft PLAN_ID`. Match the account, project and agent. Ask when
+ambiguous. For a new cross-session Copilot plan use `devic evals plan --shared --from-json plan.json`.
+This grants all account administrators read, edit, launch and discard access.
+Private CLI plans are visible only to the same API identity. An API key and a
+console user can have distinct identities.
 
-In the **CLI**, launch only a reviewed and authorized plan using the same account and user identity that created it. This starts billable executor and supervisor inference. Use the approved supervisor pair, independently of the candidate.
+Revise the complete `design` for the same target with
+`devic evals revise PLAN_ID --revision N --from-json design.json`.
+Add `--provider PROVIDER --model MODEL` to change the supervisor. Read back
+the new revision and obtain fresh approval. Discard only on explicit request
+with `devic evals discard PLAN_ID --revision N --confirm`.
+
+The Copilot designer also supports `evaluation_context`, `propose_evaluation`,
+`evaluation_draft` and `launch_evaluation`. If absent, use the authenticated
+CLI. Verify the plan ID and revision before confirming a save. Navigation is
+insufficient. Before billable launch, require a new message approving the
+reviewed plan. Re-read the draft, confirm the revision, supervisor and run
+count, and use one launch path. Stop on conflict. Never bypass a denied
+approval or change the live agent.
 
 ```bash
-devic evals launch PLAN_ID --provider PROVIDER --model MODEL --confirm
+devic evals launch PLAN_ID --revision N --provider PROVIDER --model MODEL --confirm
 devic evals list --limit 20 --offset 0
 devic evals kpis EXPERIMENT_ID
 devic evals watch EXPERIMENT_ID --interval 10 --timeout 60
