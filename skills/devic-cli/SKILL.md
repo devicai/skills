@@ -97,7 +97,7 @@ All list commands support:
 
 ## Native agent experiments
 
-Use the `devic-evals` skill for comparisons and evidence review. Start with `devic evals status`, `devic evals agents` and `devic evals context AGENT_ID`. Prepare a draft with `devic evals plan --from-json plan.json`. Review the cases and supervisor before authorizing a paid launch. Run `devic evals --help` for experiment, dataset, trace and results commands.
+Use the `devic-evals` skill for comparisons and evidence review. Start with `devic evals status`, `devic evals agents` and `devic evals context AGENT_ID`. Prepare a draft with `devic evals plan --from-json plan.json`. Review the cases and supervisor before authorizing a paid launch. Monitor with `devic evals kpis EXPERIMENT_ID` or `devic evals watch EXPERIMENT_ID --timeout 60`. Select a run with `devic evals runs EXPERIMENT_ID` and inspect it with `devic evals run EXPERIMENT_ID RUN_ID`. Check `devic evals --help` for available commands.
 
 ## Commands Reference
 
