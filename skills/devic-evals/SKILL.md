@@ -79,6 +79,8 @@ Check command availability with `devic evals --help`. For older clients inspect 
 
 ## Interpret results
 
+Use concise Markdown in human-readable assessment fields when the schema allows it and in the user-facing report. Lead with the outcome, then use short bullets with **Expected**, **Observed** and **Evidence** in the user's language. Format tool names and field names as inline code. Cite only recorded turns and mention missing evidence. Keep verdicts, identifiers, tool payloads and the JSON envelope unchanged. Never wrap the submitted JSON in a Markdown fence.
+
 - Use `devicProjectId` on list rows to identify the Devic project. Follow pagination with `--offset` and `--limit` on list, runs and datasets. Check terminal state and missing verdicts before drawing conclusions. Pair runs by case and repetition, then compare model or context variant.
 - Inspect `runs[].turns` in the full experiment beside `traces`. Core resolves discovery and loading controls. The supervisor simulates business responses, even when they match a recorded output exactly.
 - Read `devic evals dataset DATASET_ID` using the experiment's `datasetId`. Resolve an evidence ID such as `abc:4` to reference `abc` and its fourth step (`steps[3]`). Compare the arguments and output against the simulated reply. For native references, `devic agents threads get abc` opens the original thread if it remains accessible. A synthetic input has no original thread.
