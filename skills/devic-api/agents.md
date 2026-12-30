@@ -73,7 +73,7 @@ The Agents API allows you to manage autonomous AI agents that execute multi-step
 Successful responses are wrapped as `{ "success": true, "data": ..., "meta": {...} }`.
 A body that already contains a `success` or `error` key is returned **as is**, without
 the wrapper. Several endpoints below report failures that way: they answer with the
-normal success status (200/201) and a body such as `{ "error": "THREAD_NOT_FOUND" }`.
+normal success status (200/201) and a body such as `{ "error": "THREAD_NOT_COMPLETED" }`.
 Always check for an `error` key, not only the HTTP status.
 
 ---
@@ -986,8 +986,9 @@ What happens next:
 | `action: "rejected"`, `retry: true` | `queued`. The agent resumes with your message as feedback |
 | `action: "rejected"` | `approval_rejected`. The thread ends |
 
-The thread must be in `paused_for_approval`. Otherwise, or when the thread does not
-exist, the endpoint answers 400 `Error handling approval: ...` and nothing changes.
+The thread must be in `paused_for_approval`: otherwise the endpoint answers 409
+`THREAD_NOT_PAUSED_FOR_APPROVAL`, or 404 `THREAD_NOT_FOUND` when the thread does not
+exist, and nothing changes.
 On success the response is the updated thread.
 
 > There is no `approved: true` field. A body such as `{ "approved": true }` has no `action` and **rejects** the request.
@@ -1036,11 +1037,11 @@ finish reason is set to `Manually finished thread`. Ending a subthread as `termi
 
 ### Response (200)
 
-The updated thread. Failures are returned unwrapped **with status 200**:
+The updated thread. An unknown thread is a 404 `THREAD_NOT_FOUND`. A thread in the wrong
+state is returned unwrapped **with status 200**:
 
 | Body | Cause |
 |------|-------|
-| `{ "error": "THREAD_NOT_FOUND" }` | Unknown thread |
 | `{ "error": "THREAD_CANNOT_BE_MANUALLY_COMPLETED" }` | The thread is not `processing`, `queued` or `waiting_for_response` |
 
 ```bash
@@ -1066,8 +1067,9 @@ agent's pending `pause_and_resume` call.
 
 ### Response (200)
 
-The updated thread (`"state": "paused"`). Failures are returned unwrapped with status 200:
-`{ "error": "THREAD_NOT_FOUND" }` or `{ "error": "THREAD_CANNOT_BE_PAUSED_OR_RESUMED" }`.
+The updated thread (`"state": "paused"`). An unknown thread is a 404 `THREAD_NOT_FOUND`.
+A thread in the wrong state is returned unwrapped with status 200:
+`{ "error": "THREAD_CANNOT_BE_PAUSED_OR_RESUMED" }`.
 
 ---
 
@@ -1086,8 +1088,9 @@ schedule".
 
 ### Response (200)
 
-The updated thread. Failures are returned unwrapped with status 200:
-`{ "error": "THREAD_NOT_FOUND" }` or `{ "error": "THREAD_CANNOT_BE_PAUSED_OR_RESUMED" }`.
+The updated thread. An unknown thread is a 404 `THREAD_NOT_FOUND`.
+A thread in the wrong state is returned unwrapped with status 200:
+`{ "error": "THREAD_CANNOT_BE_PAUSED_OR_RESUMED" }`.
 
 ---
 
